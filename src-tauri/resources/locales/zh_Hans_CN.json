@@ -548,7 +548,8 @@
       "downloads": "下载",
       "files": "文件与游戏路径",
       "general": "常规",
-      "linux": "Linux 系统选项"
+      "linux": "Linux 系统选项",
+      "sources": "游戏来源"
     },
     "title": "启动器设置"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "添加仓库",
     "add_repo_title": "添加仓库",
+    "added": "已添加 {repository}：{games}",
+    "adding": "正在添加...",
     "advanced_options": "高级选项",
+    "auto_update": {
+      "label": "启动时更新自定义仓库",
+      "description": "每次启动启动器时，获取已添加仓库的最新清单。"
+    },
     "branch_placeholder": "覆盖分支",
+    "errors": {
+      "already_added": "{detail} 已添加过。",
+      "clone_failed": "添加仓库失败。{detail}",
+      "game_conflict": "另一个仓库已提供此游戏：{detail}",
+      "invalid_manifest": "仓库中包含无效的清单。{detail}",
+      "invalid_url": "仓库 URL 无效。请使用 https://github.com/owner/repository 格式。",
+      "missing_manifest": "这不是游戏仓库：缺少 repository.json 文件。",
+      "network": "无法连接到服务器。请检查 URL 和网络连接。",
+      "no_games": "仓库中没有任何游戏。",
+      "not_found": "未找到仓库。请检查 URL，并确认该仓库是公开的。"
+    },
     "name_placeholder": "覆盖名称",
     "repo_placeholder": "GitHub 仓库（例如：TwintailTeam/KeqingRepo）",
-    "title": "仓库与清单"
+    "title": "仓库与清单",
+    "url_description": "将清单仓库中的游戏添加到启动器。仓库决定下载和运行哪些文件，请只添加您信任的仓库。",
+    "url_label": "仓库 URL"
   },
   "runners_page": {
     "cannot_remove_last": "无法移除最后一个已安装的运行时宿主",

@@ -548,7 +548,8 @@
       "downloads": "Descargas",
       "files": "Archivos y rutas",
       "general": "General",
-      "linux": "Opciones de Linux"
+      "linux": "Opciones de Linux",
+      "sources": "Fuentes de juegos"
     },
     "title": "Opciones del launcher"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "Añadir repositorio",
     "add_repo_title": "Añadir un repositorio",
+    "added": "{repository} añadido: {games}",
+    "adding": "Añadiendo...",
     "advanced_options": "Opciones avanzadas",
+    "auto_update": {
+      "label": "Actualizar repositorios personalizados al iniciar",
+      "description": "Obtiene los últimos manifiestos de los repositorios que has añadido cada vez que se inicia el launcher."
+    },
     "branch_placeholder": "Sobrescribir branch",
+    "errors": {
+      "already_added": "{detail} ya se ha añadido.",
+      "clone_failed": "No se pudo añadir el repositorio. {detail}",
+      "game_conflict": "Otro repositorio ya proporciona este juego: {detail}",
+      "invalid_manifest": "El repositorio contiene un manifiesto no válido. {detail}",
+      "invalid_url": "La URL del repositorio no es válida. Usa https://github.com/owner/repository.",
+      "missing_manifest": "No es un repositorio de juegos: falta el archivo repository.json.",
+      "network": "No se pudo conectar con el servidor. Comprueba la URL y tu conexión a internet.",
+      "no_games": "El repositorio no incluye ningún juego.",
+      "not_found": "Repositorio no encontrado. Comprueba la URL y que el repositorio sea público."
+    },
     "name_placeholder": "Sobrescribir nombre",
     "repo_placeholder": "Repositorio en GitHub (p. ej. TwintailTeam/KeqingRepo)",
-    "title": "Repositorios y manifiestos"
+    "title": "Repositorios y manifiestos",
+    "url_description": "Añade al launcher los juegos de un repositorio de manifiestos. Añade solo repositorios de confianza, ya que deciden qué archivos se descargan y ejecutan.",
+    "url_label": "URL del repositorio"
   },
   "runners_page": {
     "cannot_remove_last": "No se ha podido eliminar el último runner instalado",

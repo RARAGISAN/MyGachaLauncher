@@ -548,7 +548,8 @@
       "downloads": "Downloads",
       "files": "Dateien & Pfade",
       "general": "Allgemein",
-      "linux": "Linux-Optionen"
+      "linux": "Linux-Optionen",
+      "sources": "Spielquellen"
     },
     "title": "Launcher-Einstellungen"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "Repository hinzufügen",
     "add_repo_title": "Repository hinzufügen",
+    "added": "{repository} hinzugefügt: {games}",
+    "adding": "Wird hinzugefügt...",
     "advanced_options": "Erweiterte Optionen",
+    "auto_update": {
+      "label": "Eigene Repositorys beim Start aktualisieren",
+      "description": "Bei jedem Start des Launchers die neuesten Manifeste der hinzugefügten Repositorys abrufen."
+    },
     "branch_placeholder": "Branch überschreiben",
+    "errors": {
+      "already_added": "{detail} wurde bereits hinzugefügt.",
+      "clone_failed": "Das Repository konnte nicht hinzugefügt werden. {detail}",
+      "game_conflict": "Ein anderes Repository stellt dieses Spiel bereits bereit: {detail}",
+      "invalid_manifest": "Das Repository enthält ein ungültiges Manifest. {detail}",
+      "invalid_url": "Das ist keine gültige Repository-URL. Verwende https://github.com/owner/repository.",
+      "missing_manifest": "Das ist kein Spiele-Repository: Die Datei repository.json fehlt.",
+      "network": "Server nicht erreichbar. Prüfe die URL und deine Internetverbindung.",
+      "no_games": "Das Repository enthält keine Spiele.",
+      "not_found": "Repository nicht gefunden. Prüfe die URL und ob das Repository öffentlich ist."
+    },
     "name_placeholder": "Namen überschreiben",
     "repo_placeholder": "GitHub-Repository (z. B. TwintailTeam/KeqingRepo)",
-    "title": "Repositorys und Manifeste"
+    "title": "Repositorys und Manifeste",
+    "url_description": "Fügt dem Launcher die Spiele aus einem Manifest-Repository hinzu. Füge nur vertrauenswürdige Repositorys hinzu, denn sie bestimmen, welche Dateien heruntergeladen und ausgeführt werden.",
+    "url_label": "Repository-URL"
   },
   "runners_page": {
     "cannot_remove_last": "Der letzte installierte Runner kann nicht entfernt werden",

@@ -548,7 +548,8 @@
       "downloads": "下載",
       "files": "檔案與路徑",
       "general": "一般",
-      "linux": "Linux 系統選項"
+      "linux": "Linux 系統選項",
+      "sources": "遊戲來源"
     },
     "title": "啟動器設定"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "新增儲存庫",
     "add_repo_title": "新增儲存庫",
+    "added": "已新增 {repository}：{games}",
+    "adding": "正在新增...",
     "advanced_options": "進階選項",
+    "auto_update": {
+      "label": "啟動時更新自訂儲存庫",
+      "description": "每次開啟啟動器時，取得已新增儲存庫的最新清單。"
+    },
     "branch_placeholder": "覆寫分支",
+    "errors": {
+      "already_added": "{detail} 已經新增過。",
+      "clone_failed": "無法新增儲存庫。{detail}",
+      "game_conflict": "另一個儲存庫已提供此遊戲：{detail}",
+      "invalid_manifest": "儲存庫包含無效的清單。{detail}",
+      "invalid_url": "儲存庫 URL 無效。請使用 https://github.com/owner/repository 格式。",
+      "missing_manifest": "這不是遊戲儲存庫：缺少 repository.json 檔案。",
+      "network": "無法連線至伺服器。請檢查 URL 和網路連線。",
+      "no_games": "儲存庫沒有列出任何遊戲。",
+      "not_found": "找不到儲存庫。請檢查 URL，並確認該儲存庫是公開的。"
+    },
     "name_placeholder": "覆寫名稱",
     "repo_placeholder": "GitHub 儲存庫（例如：TwintailTeam/KeqingRepo）",
-    "title": "儲存庫與清單"
+    "title": "儲存庫與清單",
+    "url_description": "將清單儲存庫中的遊戲新增至啟動器。儲存庫決定下載和執行哪些檔案，請只新增您信任的儲存庫。",
+    "url_label": "儲存庫 URL"
   },
   "runners_page": {
     "cannot_remove_last": "無法移除最後一個已安裝的 Runner",

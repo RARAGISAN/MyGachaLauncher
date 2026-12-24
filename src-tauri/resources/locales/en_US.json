@@ -548,7 +548,8 @@
       "downloads": "Downloads",
       "files": "Files & Paths",
       "general": "General",
-      "linux": "Linux Options"
+      "linux": "Linux Options",
+      "sources": "Game Sources"
     },
     "title": "Launcher Settings"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "Add Repository",
     "add_repo_title": "Add a Repository",
+    "added": "Added {repository}: {games}",
+    "adding": "Adding...",
     "advanced_options": "Advanced options",
+    "auto_update": {
+      "label": "Update custom repositories on startup",
+      "description": "Fetch the latest manifests of the repositories you added each time the launcher starts."
+    },
     "branch_placeholder": "Override Branch",
+    "errors": {
+      "already_added": "{detail} has already been added.",
+      "clone_failed": "Failed to add the repository. {detail}",
+      "game_conflict": "Another repository already provides this game: {detail}",
+      "invalid_manifest": "The repository contains an invalid manifest. {detail}",
+      "invalid_url": "This is not a valid repository URL. Use https://github.com/owner/repository.",
+      "missing_manifest": "This is not a game repository: it has no repository.json file.",
+      "network": "Could not reach the server. Check the URL and your internet connection.",
+      "no_games": "The repository does not list any games.",
+      "not_found": "Repository not found. Check the URL and make sure the repository is public."
+    },
     "name_placeholder": "Override Name",
     "repo_placeholder": "Github Repository (i.e. TwintailTeam/KeqingRepo)",
-    "title": "Repositories and Manifests"
+    "title": "Repositories and Manifests",
+    "url_description": "Adds the games from a manifest repository to the launcher. Only add repositories you trust, they decide which files are downloaded and run.",
+    "url_label": "Repository URL"
   },
   "runners_page": {
     "cannot_remove_last": "Cannot remove the last installed runner",

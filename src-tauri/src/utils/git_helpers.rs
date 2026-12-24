@@ -124,3 +124,9 @@ pub fn do_merge<'a>(
     } else {}
     Ok(())
 }
+
+/// Points the current branch and the working tree at the fetched commit, dropping anything local.
+pub fn do_reset(repo: &Repository, fetch_commit: &git2::AnnotatedCommit) -> Result<(), git2::Error> {
+    let target = repo.find_object(fetch_commit.id(), None)?;
+    repo.reset(&target, git2::ResetType::Hard, None)
+}

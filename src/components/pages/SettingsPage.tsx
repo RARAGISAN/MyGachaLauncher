@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import { translate } from "../../utils/i18n";
 import {invoke} from "@tauri-apps/api/core";
-import {ArrowLeft, Download, Folder, HeartIcon, Info, LogsIcon, Monitor, Settings, WrenchIcon} from "lucide-react";
+import {ArrowLeft, Boxes, Download, Folder, HeartIcon, Info, LogsIcon, Monitor, Settings, WrenchIcon} from "lucide-react";
 import {SettingsSidebar, SettingsTab} from "../sidebar/SettingsSidebar.tsx";
 import {
     ModernInput,
@@ -10,6 +10,7 @@ import {
     ModernToggle,
     SettingsSection
 } from "../common/SettingsComponents.tsx";
+import GameSources from "./GameSources";
 import {PAGES} from "./PAGES";
 import {getVersion} from "@tauri-apps/api/app";
 
@@ -18,15 +19,18 @@ interface SettingsPageProps {
     fetchSettings: () => void;
     setCurrentPage: (page: PAGES) => void;
     availableLocales: { value: string; label: string }[];
+    reposList: any[];
+    fetchRepositories: () => any;
 }
 
-export default function SettingsPage({ settings, fetchSettings, setCurrentPage, availableLocales }: SettingsPageProps) {
+export default function SettingsPage({ settings, fetchSettings, setCurrentPage, availableLocales, reposList, fetchRepositories }: SettingsPageProps) {
     const [activeTab, setActiveTab] = useState("general");
 
     const tabs: SettingsTab[] = [
         { id: "general", label: translate("launcher_settings.tabs.general"), icon: Settings, color: "blue" },
         { id: "downloads", label: translate("launcher_settings.tabs.downloads"), icon: Download, color: "green" },
         { id: "files", label: translate("launcher_settings.tabs.files"), icon: Folder, color: "yellow" },
+        { id: "sources", label: translate("launcher_settings.tabs.sources"), icon: Boxes, color: "emerald" },
         ...(window.navigator.platform.includes("Linux") ? [/*{ id: "integrations", label: "Integrations & Tools", icon: Box, color: "purple" }*/] : []),
         ...(window.navigator.platform.includes("Linux") ? [{ id: "linux", label: translate("launcher_settings.tabs.linux"), icon: Monitor, color: "orange" }] : []),
         { id: "about", label: translate("launcher_settings.tabs.about"), icon: Info, color: "pink" },
@@ -135,12 +139,6 @@ export default function SettingsPage({ settings, fetchSettings, setCurrentPage, 
                                 options={availableLocales}
                                 onChange={(val) => updateSetting("app_lang", val)}
                             />
-                            {/*<ModernToggle
-                                label="Auto-update 3rd Party Repos"
-                                description="Automatically update third-party repositories and their manifests on startup."
-                                checked={Boolean(settings.third_party_repo_updates)}
-                                onChange={(val) => updateSetting("third_party_repo_updates", val)}
-                            />*/}
                         </SettingsSection>
                     )}
 
@@ -155,6 +153,15 @@ export default function SettingsPage({ settings, fetchSettings, setCurrentPage, 
                                 onChange={(e) => updateSetting("download_speed_limit", e.target.value)}
                             />
                         </SettingsSection>
+                    )}
+
+                    {activeTab === "sources" && (
+                        <GameSources
+                            repos={reposList}
+                            fetchRepositories={fetchRepositories}
+                            autoUpdate={Boolean(settings.third_party_repo_updates)}
+                            onAutoUpdateChange={(val) => updateSetting("third_party_repo_updates", val)}
+                        />
                     )}
 
                     {activeTab === "files" && (
