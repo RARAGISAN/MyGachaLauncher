@@ -452,6 +452,17 @@ pub fn is_flatpak() -> bool {
 
 #[cfg(target_os = "linux")]
 pub fn fix_window_decorations<R: Runtime>(app: &AppHandle<R>) {
+    // On Wayland tao always installs its own GtkHeaderBar, which hides the title bar the desktop would draw.
+    // Without it GTK asks the compositor for one (KDE and others) and draws its own only where there is none (GNOME).
+    if let Ok(window) = app.get_window("main").unwrap().gtk_window() {
+        use gtk::prelude::GtkWindowExt;
+        if window.titlebar().is_some() {
+            window.set_titlebar(gtk::Widget::NONE);
+            // The size so far included the shadow GTK drew around its own title bar
+            if let Some(config) = app.config().app.windows.first() { window.resize(config.width as i32, config.height as i32); }
+        }
+    }
+
     let ssd = vec!["hyprland", "i3", "sway", "bspwm", "awesome", "dwm", "xmonad", "qtile", "niri", "mango", "mangowc"];
     match std::env::var("XDG_SESSION_DESKTOP") {
         Ok(val) => { if ssd.contains(&&**&val.to_ascii_lowercase()) { app.get_window("main").unwrap().set_decorations(false).unwrap(); } else { app.get_window("main").unwrap().set_decorations(true).unwrap(); } },
