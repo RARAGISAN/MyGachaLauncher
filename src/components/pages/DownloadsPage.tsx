@@ -659,6 +659,8 @@ export default function DownloadsPage({
                                             }}
                                         >
                                             <CachedImage key={`banner-v${imageVersion}`} src={bannerImage} alt="" className="w-full h-full object-cover" />
+                                            {/* Keeps the title readable on bright artwork */}
+                                            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-black/10" />
                                         </div>
                                     ) : (
                                         <div className="w-full h-full bg-gray-800/50" />
@@ -668,19 +670,13 @@ export default function DownloadsPage({
                                     <div className="absolute left-6 top-6 z-10 text-left pointer-events-none">
                                         <h3
                                             className="text-2xl font-semibold text-white mb-1 break-words max-w-sm"
-                                            style={{
-                                                textShadow: "0 2px 3px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.75)",
-                                                WebkitTextStroke: "0.35px rgba(0,0,0,0.8)"
-                                            }}
+                                            style={{ textShadow: "0 1px 3px rgba(0,0,0,0.6)" }}
                                         >
                                             {currentProgress?.name ?? currentJob.name}
                                         </h3>
                                         <p
                                             className="text-sm text-gray-200"
-                                            style={{
-                                                textShadow: "0 1px 2px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.7)",
-                                                WebkitTextStroke: "0.25px rgba(0,0,0,0.8)"
-                                            }}
+                                            style={{ textShadow: "0 1px 3px rgba(0,0,0,0.6)" }}
                                         >
                                             {formatKind(currentJob.kind)}
                                         </p>
