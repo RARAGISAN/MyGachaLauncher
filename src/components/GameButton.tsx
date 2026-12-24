@@ -251,12 +251,12 @@ export default function GameButton({ currentInstall, globalSettings, buttonType,
                 id={theme.id}
                 disabled={disabled}
                 onClick={handleClick}
-                className={`relative overflow-hidden flex flex-row gap-3 items-center justify-center w-56 md:w-64 py-3 px-7 md:px-8 rounded-full text-white border ${theme.border} disabled:cursor-not-allowed disabled:brightness-75 disabled:saturate-100 focus:outline-none focus:ring-2 ${theme.bg} ${theme.ring} shadow-lg ${theme.shadow} transition-[background-color,box-shadow,transform] duration-300 ease-out`}
+                className={`group relative overflow-hidden flex flex-row gap-3 items-center justify-center w-56 md:w-64 py-3 px-7 md:px-8 rounded-full text-white border ${theme.border} disabled:cursor-not-allowed disabled:brightness-75 disabled:saturate-100 focus:outline-none focus:ring-2 ${theme.bg} ${theme.ring} shadow-lg ${theme.shadow} transition-[background-color,box-shadow,transform] duration-300 ease-out`}
             >
-                {/* Shimmer effect overlay - only for primary buttons */}
+                {/* Shimmer effect overlay - only for primary buttons. Endless only on hover: it redraws the window all the time */}
                 {showShimmer && (
                     <span
-                        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                        className="pointer-events-none absolute inset-0 -translate-x-full animate-[shimmer_2s_2] group-hover:animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent"
                         aria-hidden="true"
                     />
                 )}

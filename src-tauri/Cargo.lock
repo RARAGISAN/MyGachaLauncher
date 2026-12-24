@@ -6336,6 +6336,7 @@ version = "1.0.0"
 dependencies = [
  "fischl",
  "git2",
+ "gtk",
  "gumdrop",
  "keepawake",
  "log",

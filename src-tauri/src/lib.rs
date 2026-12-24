@@ -40,7 +40,7 @@ pub fn run() {
     let builder = {
         #[cfg(target_os = "linux")]
         {
-            if std::env::var("TTL_BYPASS_NVIDIA_FIXES").is_err() { utils::gpu::fuck_nvidia(); }
+            if std::env::var("TTL_BYPASS_NVIDIA_FIXES").is_err() { utils::gpu::apply_nvidia_workarounds(); }
             utils::raise_fd_limit(999999);
             tauri::Builder::<tauri::Wry>::new()
                 .manage(ManifestLoaders {game: ManifestLoader::default(), runner: utils::repo_manager::RunnerLoader::default()})

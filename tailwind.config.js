@@ -79,6 +79,8 @@ export default {
 				'scaleIn': 'scaleIn 200ms ease-out both',
 				'bounce-slow': 'bounceSlow 3s ease-in-out infinite',
 				'backdrop-in': 'backdropIn 200ms ease-out both',
+				// Tailwind's own ping never ends, which keeps the whole window redrawing while idle
+				'ping': 'ping 1s cubic-bezier(0, 0, 0.2, 1) 5 forwards',
 			},
 			keyframes: {
 				fadeInOpacity: {
