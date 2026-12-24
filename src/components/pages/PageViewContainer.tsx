@@ -2,6 +2,9 @@ import { PAGES } from "./PAGES";
 import SettingsPage from "./SettingsPage";
 import DownloadsPage from "./DownloadsPage";
 import RunnersPage from "./RunnersPage";
+import GamesPage, { type GridGame } from "./GamesPage";
+import ProtonTipsPage, { type TipsInstall } from "./ProtonTipsPage";
+import type { GameRatings } from "../../types/protondb";
 import { useEffect } from "react";
 import type { DownloadJobProgress, DownloadQueueStatePayload } from "../../types/downloadQueue";
 
@@ -10,9 +13,7 @@ interface TelemetrySample {
     disk: number;
 }
 
-interface InstallView {
-    id: string;
-    name?: string;
+interface InstallView extends TipsInstall {
     game_icon?: string;
     game_background?: string;
 }
@@ -56,6 +57,14 @@ interface PageViewContainerProps {
     fetchInstalledRunners: () => void;
     pushInstalls: () => void;
 
+    // Games grid and Proton tips props
+    games: GridGame[];
+    ratings: GameRatings;
+    tipsGame: string;
+    onSelectGame: (biz: string) => void;
+    onOpenTips: (biz: string) => void;
+    onInstallChanged: (installId: string) => void;
+
     // Network recovery
     imageVersion?: number;
 }
@@ -77,6 +86,12 @@ export default function PageViewContainer({
     installedRunners,
     fetchInstalledRunners,
     pushInstalls,
+    games,
+    ratings,
+    tipsGame,
+    onSelectGame,
+    onOpenTips,
+    onInstallChanged,
     imageVersion = 0,
 }: PageViewContainerProps) {
     const isOpen = currentPage !== PAGES.NONE;
@@ -137,6 +152,28 @@ export default function PageViewContainer({
                         onClearHistory={onClearHistory}
                         downloadSpeedLimitKB={downloadSpeedLimitKB}
                         imageVersion={imageVersion}
+                    />
+                )}
+                {currentPage === PAGES.GAMES && (
+                    <GamesPage
+                        setCurrentPage={setCurrentPage}
+                        games={games}
+                        installs={installs}
+                        ratings={ratings}
+                        onSelectGame={onSelectGame}
+                        onOpenTips={onOpenTips}
+                    />
+                )}
+                {currentPage === PAGES.PROTON_TIPS && (
+                    <ProtonTipsPage
+                        setCurrentPage={setCurrentPage}
+                        biz={tipsGame}
+                        onSelectBiz={onOpenTips}
+                        games={games}
+                        installs={installs}
+                        ratings={ratings}
+                        appLang={globalSettings?.app_lang}
+                        onInstallChanged={onInstallChanged}
                     />
                 )}
                 {currentPage === PAGES.RUNNERS && (

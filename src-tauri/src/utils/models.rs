@@ -160,6 +160,9 @@ pub struct GameManifest {
     pub paths: GamePaths,
     pub assets: VersionAssets,
     pub extra: GameExtras,
+    /// Steam app id used to look the game up on ProtonDB. Optional, falls back to the bundled appids.json
+    #[serde(default)]
+    pub steam_appid: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

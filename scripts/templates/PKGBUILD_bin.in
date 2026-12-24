@@ -31,4 +31,5 @@ package() {
     install -Dm644 usr/share/icons/hicolor/256x256@2/apps/twintaillauncher.png "$pkgdir/usr/share/icons/hicolor/256x256@2/apps/$_pkgname.png"
     install -Dm644 usr/share/applications/twintaillauncher.desktop -t "$pkgdir/usr/share/applications"
     cp -r usr/lib/twintaillauncher/resources/locales "$pkgdir/usr/lib/twintaillauncher/resources/"
+    cp -r usr/lib/twintaillauncher/resources/protondb "$pkgdir/usr/lib/twintaillauncher/resources/"
 }

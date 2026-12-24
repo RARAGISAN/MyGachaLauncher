@@ -30,6 +30,7 @@ mod git_helpers;
 #[cfg(target_os = "linux")]
 pub mod gpu;
 pub mod models;
+pub mod protondb;
 pub mod repo_manager;
 pub mod shortcuts;
 pub mod system_tray;

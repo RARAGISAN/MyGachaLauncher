@@ -20,10 +20,12 @@ import PlayStatsOverlay from "./components/layout/PlayStatsOverlay";
 import { startInitialLoad, NetworkMonitor, type RecoveryProgress, type NetworkStatus } from "./services/loader";
 import { showDialogAsync, closeCurrentDialog } from "./context/DialogContext";
 import SidebarRunners from "./components/sidebar/SidebarRunners.tsx";
+import SidebarGames from "./components/sidebar/SidebarGames";
 import SidebarDownloads from "./components/sidebar/SidebarDownloads";
 import { toPercent } from "./utils/progress";
 import BackgroundControls from "./components/common/BackgroundControls";
 import { setTranslations, translate } from "./utils/i18n";
+import type { GameRatings } from "./types/protondb";
 
 
 export default class App extends React.Component<any, any> {
@@ -131,6 +133,8 @@ export default class App extends React.Component<any, any> {
             speedHistory: [] as { net: number; disk: number }[],
             downloadsPageOpen: false,
             currentPage: PAGES.NONE,
+            protonRatings: {} as GameRatings,
+            tipsGame: "",
             availableBackgrounds: [] as { src: string; label: string; isDynamic: boolean }[],
             limitedMode: false,
             networkStatus: "online" as "online" | "slow" | "offline",
@@ -473,6 +477,8 @@ export default class App extends React.Component<any, any> {
                             const bottomItems: React.ReactNode[] = [
                                 // Divider
                                 <div key="divider" className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />,
+                                // Games grid
+                                <SidebarGames key="games" popup={this.state.openPopup} currentPage={this.state.currentPage} setCurrentPage={this.setCurrentPage} />,
                                 // Downloads
                                 <SidebarDownloads
                                     key="downloads"
@@ -529,6 +535,8 @@ export default class App extends React.Component<any, any> {
                             return !!(latest && install?.version && latest !== install.version && !install?.ignore_updates && !install?.steam_imported);
                         })()}
                         isVisible={(this.state.currentInstall !== "" || this.state.currentGame !== "") && this.state.openPopup === POPUPS.NONE && this.state.currentPage === PAGES.NONE}
+                        rating={this.state.protonRatings[this.getSelectedBiz()]}
+                        onOpenTips={() => this.openTips(this.getSelectedBiz())}
                         imageVersion={this.state.imageVersion}
                     />
                     <PlayStatsOverlay
@@ -630,6 +638,12 @@ export default class App extends React.Component<any, any> {
                     installedRunners={this.state.installedRunners}
                     fetchInstalledRunners={this.fetchInstalledRunners}
                     pushInstalls={this.pushInstalls}
+                    games={this.state.gamesinfo}
+                    ratings={this.state.protonRatings}
+                    tipsGame={this.state.tipsGame}
+                    onSelectGame={this.selectGame}
+                    onOpenTips={this.openTips}
+                    onInstallChanged={this.handleTipApplied}
                     imageVersion={this.state.imageVersion}
                 />
                 {this.state.showLoadingOverlay && (
@@ -728,6 +742,7 @@ export default class App extends React.Component<any, any> {
     }
 
     componentWillUnmount() {
+        window.clearTimeout(this.ratingsTimeout);
         if (this.loaderController) {
             this.loaderController.cancel();
         }
@@ -737,6 +752,12 @@ export default class App extends React.Component<any, any> {
     }
 
     componentDidUpdate(_prevProps: any, prevState: any) {
+        // Games arrive once per repository and again after a network recovery, so wait for them to settle
+        if (isLinux && this.state.gamesinfo !== prevState.gamesinfo && this.state.gamesinfo.length > 0) {
+            window.clearTimeout(this.ratingsTimeout);
+            this.ratingsTimeout = window.setTimeout(this.fetchProtonRatings, 500);
+        }
+
         if (this.state.currentInstall && this.state.currentInstall !== prevState.currentInstall) {
             // Capture install ID now — state may change before the deferred callback fires
             const install = this.state.currentInstall;
@@ -1268,6 +1289,43 @@ export default class App extends React.Component<any, any> {
     setGameIcon(file: string) { this.setState({ gameIcon: file }); }
     setReposList(reposList: any) { this.setState({ reposList: reposList }); }
     setCurrentInstall(game: string) { this.setState({ currentInstall: game }); }
+
+    ratingsTimeout?: number;
+
+    fetchProtonRatings = () => {
+        invoke<GameRatings>("get_protondb_ratings").then(protonRatings => this.setState({ protonRatings })).catch(e => {
+            console.error("Error while fetching ProtonDB ratings: " + e);
+        });
+    };
+
+    /** Game shown on the main screen, whether it is selected as an install or from the manifests */
+    getSelectedBiz = (): string => {
+        const install = this.state.installs.find((i: any) => i.id === this.state.currentInstall);
+        if (!install) return this.state.currentGame;
+        return this.state.gamesinfo.find((g: any) => g.manifest_id === install.manifest_id)?.biz ?? "";
+    };
+
+    openTips = (biz: string) => {
+        if (biz) this.setState({ tipsGame: biz, currentPage: PAGES.PROTON_TIPS });
+    };
+
+    selectGame = (biz: string) => {
+        const game = this.state.gamesinfo.find((g: any) => g.biz === biz);
+        if (!game) return;
+        const install = this.state.installs.find((i: any) => i.manifest_id === game.manifest_id);
+        this.setCurrentInstall(install?.id ?? "");
+        this.setCurrentGame(biz);
+        this.setDisplayName(install?.name ?? game.display_name);
+        this.setGameIcon(install?.game_icon ?? game.assets.game_icon);
+        this.setBackground(install?.game_background || (!isLinux && game.assets.game_live_background) || game.assets.game_background);
+        this.setCurrentPage(PAGES.NONE);
+    };
+
+    handleTipApplied = (installId: string) => {
+        this.pushInstalls();
+        this.fetchInstalledRunners();
+        if (installId === this.state.currentInstall) this.fetchInstallSettings(installId);
+    };
 
     // Drag and drop handlers for sidebar install reordering
     handleDragStart = (index: number) => {
