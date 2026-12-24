@@ -1,6 +1,6 @@
 use crate::DownloadState;
 use crate::downloading::queue::{QueueJobKind, QueueJobOutcome};
-use crate::downloading::{DownloadGamePayload, QueueJobPayload};
+use crate::downloading::{multifile_target, DownloadGamePayload, QueueJobPayload};
 use crate::utils::db_manager::{get_install_info_by_id, get_manifest_info_by_id};
 use crate::utils::repo_manager::get_manifest;
 use crate::utils::{models::{FullGameFile, GameVersion}, run_async_command, show_dialog_with_callback};
@@ -317,12 +317,16 @@ pub fn run_game_repair<R: Runtime>(h5: AppHandle<R>, payload: DownloadGamePayloa
             let cumulative_install = Arc::new(std::sync::atomic::AtomicU64::new(0));
             let total_files = files.len();
             let mut ok = true;
-            for (_file_idx, e) in files.iter().enumerate() {
+            for (file_idx, e) in files.iter().enumerate() {
+                let Some(target) = multifile_target(&install_dir, "repairing", file_idx, e) else { log::error!("Refusing to download {} outside of the install directory", e.file_path); ok = false; break; };
+                let work_dir = target.work_dir.to_str().unwrap().to_string();
+                // verified_files is keyed by archive name which is not unique for entries with file_path, their hash is checked instead
+                let verified = if target.output.is_none() { Some(verified_files.clone()) } else { None };
                 let url = e.file_url.clone();
                 let hash = e.file_hash.clone();
                 let cancel_token = cancel_token.clone();
                 let dl_ok = run_async_command(async {
-                    <Game as Zipped>::download(url.clone(), hash.clone(), i.directory.clone(), false, true,{
+                    <Game as Zipped>::download(url.clone(), hash.clone(), work_dir.clone(), false, true,{
                             let dlpayload = dlpayload.clone();
                             let h5 = h5.clone();
                             let instn = instn.clone();
@@ -343,7 +347,7 @@ pub fn run_game_repair<R: Runtime>(h5: AppHandle<R>, payload: DownloadGamePayloa
                                 h5.emit("repair_progress", dlp.clone()).unwrap();
                                 drop(dlp);
                             }
-                        }, Some(cancel_token.clone()), Some(verified_files.clone())).await
+                        }, Some(cancel_token.clone()), verified).await
                 });
                 if !dl_ok { ok = false; break; }
                 cumulative_download.fetch_add(e.compressed_size.parse::<u64>().unwrap_or(0), Ordering::SeqCst);
@@ -352,13 +356,14 @@ pub fn run_game_repair<R: Runtime>(h5: AppHandle<R>, payload: DownloadGamePayloa
                 let repairing_path = install_dir.join("repairing");
                 ok = true;
                 for (file_idx, e) in files.iter().enumerate() {
-                    let fnn = e.file_url.split('/').last().unwrap_or_default().to_string();
-                    let archive_path = repairing_path.join("staging").join(&fnn);
+                    let Some(target) = multifile_target(&install_dir, "repairing", file_idx, e) else { ok = false; break; };
+                    let archive_path = target.archive.clone();
+                    let extract_dir = target.extract_dir.to_str().unwrap().to_string();
                     let far = archive_path.to_str().unwrap().to_string();
                     let file_install_size = e.decompressed_size.parse::<u64>().unwrap_or(0);
                     if !archive_path.exists() { log::debug!("Archive {} not found at expected path, cannot extract ({}/{})", far, file_idx + 1, total_files); ok = false; break; }
-                    log::debug!("Extracting archive {} to {} ({}/{})", far, i.directory, file_idx + 1, total_files);
-                    let ext = fischl::utils::extract_archive_with_progress(far, i.directory.clone(), false, None, {
+                    log::debug!("Extracting archive {} to {} ({}/{})", far, extract_dir, file_idx + 1, total_files);
+                    let ext = fischl::utils::extract_archive_with_progress(far, extract_dir.clone(), false, None, {
                         let dlpayload = dlpayload.clone();
                         let h5 = h5.clone();
                         let instn = instn.clone();
@@ -375,7 +380,7 @@ pub fn run_game_repair<R: Runtime>(h5: AppHandle<R>, payload: DownloadGamePayloa
                             h5.emit("repair_progress", dlp.clone()).unwrap();
                         }
                     });
-                    if !ext { ok = false; break; }
+                    if !ext || target.output.as_ref().is_some_and(|o| !o.exists()) { ok = false; break; }
                     cumulative_install.fetch_add(file_install_size, Ordering::SeqCst);
                 }
                 if ok {

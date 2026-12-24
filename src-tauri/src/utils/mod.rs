@@ -162,6 +162,7 @@ pub fn runner_from_runner_version<R: Runtime>(app: &AppHandle<R>, runner_version
     let rslt = if rl.contains("proton-cachyos") { "proton_cachyos.json" }
         else if rl.contains("proton-ge") || rl.contains("ge-proton") { "proton_ge.json" }
         else if rl.contains("proton-twintail") { "proton_twintail.json" }
+        else if rl.contains("proton-dw") || rl.contains("dwproton") { "proton_dw.json" }
         else if rl.contains("proton-umu") { "proton_umu.json" }
         else if rl.contains("proton-vanilla") { "proton_vanilla.json" }
         else if rl.contains("proton-em") { "proton_em.json" }
