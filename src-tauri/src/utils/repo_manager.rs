@@ -23,7 +23,7 @@ fn clone_repo(url: &str, path: &PathBuf) -> Result<git2::Repository, git2::Error
 }
 
 pub fn setup_official_repository<R: Runtime>(app: &AppHandle<R>, path: &PathBuf) {
-    let url = "https://github.com/TwintailTeam/game-manifests.git";
+    let url = "https://github.com/RARAGISAN/game-manifests.git";
 
     let tmp = url.split("/").collect::<Vec<&str>>()[4];
     let user = url.split("/").collect::<Vec<&str>>()[3];
@@ -138,7 +138,7 @@ pub fn update_repositories(path: &PathBuf) -> Result<bool, git2::Error> {
 
 #[cfg(target_os = "linux")]
 pub fn setup_compatibility_repository<R: Runtime>(app: &AppHandle<R>, path: &PathBuf) {
-    let url = "https://github.com/TwintailTeam/runner-manifests.git";
+    let url = "https://github.com/RARAGISAN/runner-manifests.git";
 
     let tmp = url.split("/").collect::<Vec<&str>>()[4];
     let user = url.split("/").collect::<Vec<&str>>()[3];
