@@ -134,6 +134,7 @@ export default class App extends React.Component<any, any> {
             currentPage: PAGES.NONE,
             protonRatings: {} as GameRatings,
             tipsGame: "",
+            tipsReturnPage: PAGES.NONE,
             availableBackgrounds: [] as { src: string; label: string; isDynamic: boolean }[],
             limitedMode: false,
             networkStatus: "online" as "online" | "slow" | "offline",
@@ -558,6 +559,7 @@ export default class App extends React.Component<any, any> {
                         refreshDownloadButtonInfo={this.refreshDownloadButtonInfo}
                         isVisible={this.state.openPopup === POPUPS.NONE && this.state.currentPage === PAGES.NONE}
                         isPausing={this.state.downloadQueueState?.pausingInstalls?.includes(this.state.currentInstall) ?? false}
+                        onOpenProtonTips={() => this.openTips(this.getSelectedBiz())}
                         onOpenInstallSettings={() => {
                             this.setState({ disableInstallEdit: true }, async () => {
                                 // Get current install for image preloading
@@ -638,6 +640,7 @@ export default class App extends React.Component<any, any> {
                     games={this.state.gamesinfo}
                     ratings={this.state.protonRatings}
                     tipsGame={this.state.tipsGame}
+                    tipsReturnPage={this.state.tipsReturnPage}
                     onSelectGame={this.selectGame}
                     onOpenTips={this.openTips}
                     onInstallChanged={this.handleTipApplied}
@@ -1301,7 +1304,13 @@ export default class App extends React.Component<any, any> {
     };
 
     openTips = (biz: string) => {
-        if (biz) this.setState({ tipsGame: biz, currentPage: PAGES.PROTON_TIPS });
+        if (!biz) return;
+        this.setState((prev: any) => ({
+            tipsGame: biz,
+            currentPage: PAGES.PROTON_TIPS,
+            // Go back to where the tips were opened from. Switching games inside the page keeps it.
+            tipsReturnPage: prev.currentPage === PAGES.PROTON_TIPS ? prev.tipsReturnPage : prev.currentPage,
+        }));
     };
 
     selectGame = (biz: string) => {

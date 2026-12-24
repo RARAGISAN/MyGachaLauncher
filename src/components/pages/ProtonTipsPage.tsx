@@ -23,6 +23,8 @@ export interface TipsInstall {
 
 interface ProtonTipsPageProps {
     setCurrentPage: (page: PAGES) => void;
+    /** Page the back button leads to */
+    returnPage: PAGES;
     biz: string;
     onSelectBiz: (biz: string) => void;
     games: GridGame[];
@@ -57,7 +59,7 @@ function ApplyButton({ active, disabled, onClick }: { active: boolean; disabled:
     );
 }
 
-export default function ProtonTipsPage({ setCurrentPage, biz, onSelectBiz, games, installs, ratings, appLang, onInstallChanged }: ProtonTipsPageProps) {
+export default function ProtonTipsPage({ setCurrentPage, returnPage, biz, onSelectBiz, games, installs, ratings, appLang, onInstallChanged }: ProtonTipsPageProps) {
     const [tips, setTips] = useState<ProtonTips | null>(null);
     const [failed, setFailed] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -117,7 +119,7 @@ export default function ProtonTipsPage({ setCurrentPage, biz, onSelectBiz, games
 
     return (
         <div className="flex-1 flex flex-col h-full overflow-hidden animate-fadeIn">
-            <PageHeader icon={Lightbulb} title={translate("proton_tips.title")} subtitle={game?.display_name} onBack={() => setCurrentPage(PAGES.GAMES)}>
+            <PageHeader icon={Lightbulb} title={translate("proton_tips.title")} subtitle={game?.display_name} onBack={() => setCurrentPage(returnPage)}>
                 <ProtonBadge rating={ratings[biz]} />
                 {appid && (
                     <button

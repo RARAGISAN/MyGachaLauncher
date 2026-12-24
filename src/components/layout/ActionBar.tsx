@@ -1,9 +1,10 @@
 
 import { emit } from "@tauri-apps/api/event";
-import { CircleFadingArrowUp, Settings } from "lucide-react";
+import { CircleFadingArrowUp, Lightbulb, Settings } from "lucide-react";
 import TooltipIcon from "../common/TooltipIcon";
 import GameButton from "../GameButton";
 import { translate } from "../../utils/i18n";
+import { isLinux } from "../../utils/imagePreloader";
 
 export type ActionBarProps = {
   currentInstall: string;
@@ -21,6 +22,7 @@ export type ActionBarProps = {
   gameManifest: any;
   refreshDownloadButtonInfo: (existingInstall?: boolean) => void | Promise<void>;
   onOpenInstallSettings: () => Promise<void> | void;
+  onOpenProtonTips: () => void;
   isVisible?: boolean;
   isPausing?: boolean;
 };
@@ -42,9 +44,20 @@ export default function ActionBar(props: ActionBarProps) {
     gameManifest,
     refreshDownloadButtonInfo,
     onOpenInstallSettings,
+    onOpenProtonTips,
     isVisible = true,
     isPausing = false,
   } = props;
+  const roundButtonClass = `p-2.5 rounded-full shadow-lg disabled:cursor-not-allowed disabled:brightness-75 disabled:saturate-100 transition-colors focus:outline-none 
+              ${buttonType === "pause"
+            ? "bg-yellow-600 hover:bg-yellow-700 border border-white/20 shadow-yellow-900/20 focus:ring-2 focus:ring-yellow-400/60"
+            : buttonType === "update"
+              ? "bg-green-600 hover:bg-green-700 border border-white/20 shadow-green-900/20 focus:ring-2 focus:ring-green-400/60"
+              : buttonType === "resume"
+                ? "bg-amber-600 hover:bg-amber-700 border border-white/20 shadow-amber-900/20 focus:ring-2 focus:ring-amber-400/60"
+                : buttonType === "queued"
+                  ? "bg-gray-600 hover:bg-gray-700 border border-white/20 shadow-gray-900/20 focus:ring-2 focus:ring-gray-400/60"
+                  : "bg-purple-600 hover:bg-purple-700 border border-white/20 shadow-purple-900/20 focus:ring-2 focus:ring-purple-400/60"}`;
   return (
     <div
       className={`flex flex-row absolute bottom-8 right-16 gap-4 transition-all duration-200 ${isVisible ? "opacity-100 translate-y-0 pointer-events-auto animate-slideUp" : "opacity-0 translate-y-2 pointer-events-none"}`}
@@ -78,18 +91,13 @@ export default function ActionBar(props: ActionBarProps) {
             icon={<CircleFadingArrowUp className="w-8 h-8 text-white/90" />}/>
         </button>
       ) : null}
+      {currentInstall !== "" && isLinux ? (
+        <button className={roundButtonClass} aria-label={translate("proton_tips.title")} onClick={onOpenProtonTips}>
+          <TooltipIcon side={"top"} text={translate("proton_tips.title")} icon={<Lightbulb className="w-8 h-8 text-white" />} />
+        </button>
+      ) : null}
       {currentInstall !== "" ? (
-        <button id={`install_settings_btn`} className={`p-2.5 rounded-full shadow-lg disabled:cursor-not-allowed disabled:brightness-75 disabled:saturate-100 transition-colors focus:outline-none 
-              ${buttonType === "pause"
-            ? "bg-yellow-600 hover:bg-yellow-700 border border-white/20 shadow-yellow-900/20 focus:ring-2 focus:ring-yellow-400/60"
-            : buttonType === "update"
-              ? "bg-green-600 hover:bg-green-700 border border-white/20 shadow-green-900/20 focus:ring-2 focus:ring-green-400/60"
-              : buttonType === "resume"
-                ? "bg-amber-600 hover:bg-amber-700 border border-white/20 shadow-amber-900/20 focus:ring-2 focus:ring-amber-400/60"
-                : buttonType === "queued"
-                  ? "bg-gray-600 hover:bg-gray-700 border border-white/20 shadow-gray-900/20 focus:ring-2 focus:ring-gray-400/60"
-                  : "bg-purple-600 hover:bg-purple-700 border border-white/20 shadow-purple-900/20 focus:ring-2 focus:ring-purple-400/60"}
-            `} disabled={disableInstallEdit} onClick={() => onOpenInstallSettings()}>
+        <button id={`install_settings_btn`} className={roundButtonClass} disabled={disableInstallEdit} onClick={() => onOpenInstallSettings()}>
           <TooltipIcon side={"top"} text={translate("action_bar.game_settings_tooltip")} icon={<Settings className="w-8 h-8 text-white" />} />
         </button>
       ) : null}
