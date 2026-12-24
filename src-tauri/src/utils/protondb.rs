@@ -216,6 +216,17 @@ const KNOWN_ENV: &[(&str, Needs)] = &[
 /// out because the launcher has its own setting for them.
 const KNOWN_ARGS: &[&str] = &["-SkipSplash", "-force-vulkan"];
 
+/// Options that are safe to turn on together when the reports back them. The rest stays a manual choice:
+/// fixes for one specific problem (PROTON_NO_*, PROTON_MEDIA_USE_GST), overlays, and options that change
+/// how the window or the renderer works (Wayland, Gamescope, -force-vulkan).
+const RECOMMENDABLE: &[&str] = &[
+    "PROTON_USE_NTSYNC", "PROTON_FSR4_UPGRADE", "ENABLE_LAYER_MESA_ANTI_LAG", "PROTON_DLSS_UPGRADE", "PROTON_ENABLE_NVAPI",
+    "__NV_PRIME_RENDER_OFFLOAD", "__GLX_VENDOR_LIBRARY_NAME", "__VK_LAYER_NV_optimus", "-SkipSplash", "gamemode",
+];
+/// Working reports an option needs to be recommended, and how many of them must come from the user's GPU vendor
+const MIN_RECOMMENDED: usize = 4;
+const MIN_RECOMMENDED_VENDOR: usize = 2;
+
 #[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct Suggestion {
     pub value: String,
@@ -223,6 +234,8 @@ pub struct Suggestion {
     pub reports: usize,
     pub same_series: usize,
     pub same_vendor: usize,
+    /// Part of the launch command generated for this computer
+    pub recommended: bool,
     #[serde(skip)]
     score: f64,
 }
@@ -260,7 +273,7 @@ fn tally<'a>(scored: &'a [Scored<'a>], pick: impl Fn(&'a Report) -> &'a [String]
     let mut map: BTreeMap<&str, Suggestion> = BTreeMap::new();
     for s in scored.iter().filter(|s| s.report.ok) {
         for value in pick(s.report) {
-            let e = map.entry(value.as_str()).or_insert_with(|| Suggestion { value: value.clone(), reports: 0, same_series: 0, same_vendor: 0, score: 0.0 });
+            let e = map.entry(value.as_str()).or_insert_with(|| Suggestion { value: value.clone(), reports: 0, same_series: 0, same_vendor: 0, recommended: false, score: 0.0 });
             e.reports += 1;
             e.same_series += s.series as usize;
             e.same_vendor += s.vendor as usize;
@@ -268,6 +281,10 @@ fn tally<'a>(scored: &'a [Scored<'a>], pick: impl Fn(&'a Report) -> &'a [String]
         }
     }
     let mut out: Vec<Suggestion> = map.into_values().filter(|s| s.reports >= MIN_SUPPORT).collect();
+    for s in &mut out {
+        let name = s.value.split('=').next().unwrap_or_default();
+        s.recommended = RECOMMENDABLE.contains(&name) && s.reports >= MIN_RECOMMENDED && s.same_vendor >= MIN_RECOMMENDED_VENDOR;
+    }
     out.sort_by(|a, b| b.score.total_cmp(&a.score));
     out
 }
@@ -421,6 +438,18 @@ mod tests {
         reports.extend(vec![report(true, "AMD Radeon RX 7600", "ge", "10.1", &["PROTON_NO_NTSYNC=1"]); 2]);
         reports.push(report(true, "AMD Radeon RX 7600", "ge", "10.1", &["PROTON_NO_ESYNC=1"]));
         assert_eq!(names(&recommend(&reports, &hw(&["AMD Radeon RX 7600"]), NOW, |_, _| None).env), ["PROTON_USE_NTSYNC=1"]);
+    }
+
+    #[test]
+    fn recommends_backed_options_but_not_workarounds() {
+        let env = ["PROTON_USE_NTSYNC=1", "PROTON_NO_ESYNC=1", "PROTON_ENABLE_WAYLAND=1"];
+        let recommended = |count: usize, user_gpu: &str| {
+            let rec = recommend(&vec![report(true, "NVIDIA GeForce RTX 5060", "dw", "11.0", &env); count], &hw(&[user_gpu]), NOW, |_, _| None);
+            rec.env.into_iter().filter(|s| s.recommended).map(|s| s.value).collect::<Vec<_>>()
+        };
+        assert_eq!(recommended(4, "NVIDIA GeForce RTX 5050"), ["PROTON_USE_NTSYNC=1"]);
+        assert!(recommended(3, "NVIDIA GeForce RTX 5050").is_empty());
+        assert!(recommended(4, "AMD Radeon RX 7600").is_empty());
     }
 
     #[test]
