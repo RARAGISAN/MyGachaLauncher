@@ -37,7 +37,7 @@ fn appids<R: Runtime>(app: &AppHandle<R>) -> HashMap<String, Option<String>> {
 pub async fn get_protondb_ratings<R: Runtime>(app: AppHandle<R>) -> HashMap<String, GameRating> {
     let cache_path = app.path().app_data_dir().map(|d| d.join("protondb_ratings.json")).ok();
     let mut cache: HashMap<String, CachedRating> = cache_path.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|raw| serde_json::from_str(&raw).ok()).unwrap_or_default();
-    let client = reqwest::Client::builder().timeout(Duration::from_secs(8)).user_agent(concat!("TwintailLauncher/", env!("CARGO_PKG_VERSION"))).build().ok();
+    let client = reqwest::Client::builder().timeout(Duration::from_secs(8)).user_agent(concat!("MyGachaLauncher/", env!("CARGO_PKG_VERSION"))).build().ok();
     let now = now();
     let (mut out, mut changed, mut offline) = (HashMap::new(), false, false);
 
