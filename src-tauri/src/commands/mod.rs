@@ -5,3 +5,4 @@ pub mod settings;
 pub mod runners;
 pub mod network;
 pub mod queue;
+pub mod protondb;

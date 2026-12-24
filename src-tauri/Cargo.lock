@@ -6339,6 +6339,7 @@ dependencies = [
  "gumdrop",
  "keepawake",
  "log",
+ "reqwest",
  "rpcdiscord",
  "serde",
  "serde_json",

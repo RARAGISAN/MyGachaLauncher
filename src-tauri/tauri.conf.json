@@ -53,7 +53,8 @@
             "./resources/reaper",
             "./resources/winetricks",
             "./resources/suspend_start.exe",
-            "./resources/locales/*"
+            "./resources/locales/*",
+            "./resources/protondb/*"
         ],
         "icon": [
             "icons/32x32.png",

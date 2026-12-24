@@ -1,4 +1,7 @@
 import { CachedImage } from "../common/CachedImage";
+import ProtonBadge from "../common/ProtonBadge";
+import type { GameRating } from "../../types/protondb";
+import { isLinux } from "../../utils/imagePreloader";
 import { translate } from "../../utils/i18n";
 
 interface GameInfoOverlayProps {
@@ -7,6 +10,8 @@ interface GameInfoOverlayProps {
     version?: string;
     hasUpdate?: boolean;
     isVisible: boolean;
+    rating?: GameRating;
+    onOpenTips: () => void;
     imageVersion?: number; // Used to force image re-load after network recovery
 }
 
@@ -16,6 +21,8 @@ export default function GameInfoOverlay({
     version,
     hasUpdate,
     isVisible,
+    rating,
+    onOpenTips,
     imageVersion = 0
 }: GameInfoOverlayProps) {
     if (!isVisible || !displayName) return null;
@@ -34,6 +41,11 @@ export default function GameInfoOverlay({
                         <div className="flex items-center gap-2 mt-0.5">
                             {version && (
                                 <span className="text-sm text-white/50">v{version}</span>
+                            )}
+                            {isLinux && (
+                                <button onClick={onOpenTips} className="rounded-md hover:brightness-110 focus-visible:ring-2 focus-visible:ring-purple-500/60 outline-none">
+                                    <ProtonBadge rating={rating} />
+                                </button>
                             )}
                             {hasUpdate && (
                                 <span className="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400 text-xs font-medium border border-purple-500/30 shadow-[0_0_8px_rgba(147,51,234,0.2)]">
