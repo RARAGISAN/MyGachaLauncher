@@ -9,6 +9,7 @@ const STEAM_COVERS: Record<string, string> = {
     bh3_global: "1671200/library_600x900_2x.jpg",
     pgr_global: "4125930/b5f8f31812e8f9a98503daa23d7b5191543e397a/library_capsule_2x.jpg",
     stellasora_global: "4813850/c0f1708923553b8897dd2f932607a86d3840cac0/library_capsule_2x.jpg",
+    nte_global: "4508340/f468614e4e48af3f13437c874d4102631df8d4d0/library_capsule_2x.jpg",
 };
 
 /** Vertical 2:3 cover of a game: the one its manifest names, else the Steam one, else none */
