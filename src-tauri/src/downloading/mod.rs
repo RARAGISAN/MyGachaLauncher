@@ -120,22 +120,35 @@ pub struct MultifileTarget {
     pub extract_dir: PathBuf,
     /// Final path of the file, only known when the manifest sets file_path
     pub output: Option<PathBuf>,
+    /// The url points at the file itself and not at an archive holding it, there is nothing to extract
+    pub plain: bool,
 }
 
-/// Entries without file_path are archives extracted into the install root. Entries with file_path are archives holding that single file,
+impl MultifileTarget {
+    /// Moves a plain file to its final path
+    pub fn place(&self) -> bool {
+        let Some(output) = &self.output else { return false; };
+        if let Err(e) = std::fs::create_dir_all(&self.extract_dir).and_then(|_| std::fs::rename(&self.archive, output)) { log::error!("Failed to move {} to {}: {e}", self.archive.display(), output.display()); return false; }
+        true
+    }
+}
+
+/// Entries without file_path are archives extracted into the install root. Entries with file_path are archives holding that single file, or the
+/// file itself when the url already ends in its name,
 /// they get their own staging folder because file names repeat across folders (qmldir, plugins.qmltypes...).
 /// Stage is "downloading" or "repairing". Returns None if file_path would escape the install directory.
 pub fn multifile_target(install_dir: &Path, stage: &str, idx: usize, file: &FullGameFile) -> Option<MultifileTarget> {
     let archive_name = file.file_url.split('/').last().unwrap_or_default();
     if file.file_path.is_empty() {
-        return Some(MultifileTarget { work_dir: install_dir.to_path_buf(), archive: install_dir.join(stage).join("staging").join(archive_name), extract_dir: install_dir.to_path_buf(), output: None });
+        return Some(MultifileTarget { work_dir: install_dir.to_path_buf(), archive: install_dir.join(stage).join("staging").join(archive_name), extract_dir: install_dir.to_path_buf(), output: None, plain: false });
     }
 
     let rel = Path::new(&file.file_path);
     if file.file_path.contains('\\') || !rel.components().all(|c| matches!(c, Component::Normal(_))) { return None; }
     let output = install_dir.join(rel);
     let work_dir = install_dir.join(stage).join("files").join(idx.to_string());
-    Some(MultifileTarget { archive: work_dir.join(stage).join("staging").join(archive_name), work_dir, extract_dir: output.parent()?.to_path_buf(), output: Some(output) })
+    let plain = output.file_name().is_some_and(|n| n == archive_name);
+    Some(MultifileTarget { archive: work_dir.join(stage).join("staging").join(archive_name), work_dir, extract_dir: output.parent()?.to_path_buf(), output: Some(output), plain })
 }
 
 /// Files of a DOWNLOAD_MODE_MULTIFILE game downloaded at the same time. Every file costs several round trips before its first byte,
@@ -262,6 +275,19 @@ mod tests {
         assert_eq!(a.archive, Path::new("/g/repairing/files/0/repairing/staging/qmldir.zip"));
         assert_eq!(b.extract_dir, Path::new("/g/L/y"));
         assert_eq!(b.output.unwrap(), Path::new("/g/L/y/qmldir"));
+    }
+
+    #[test]
+    fn multifile_moves_files_that_are_no_archives() {
+        let dir = std::env::temp_dir().join(format!("ttl-multifile-test-{}", uuid::Uuid::now_v7()));
+        assert!(!multifile_target(&dir, "downloading", 0, &entry("https://cdn/setup.exe.zip", "installer/setup.exe")).unwrap().plain);
+        let t = multifile_target(&dir, "downloading", 0, &entry("https://cdn/setup.exe", "installer/setup.exe")).unwrap();
+        assert!(t.plain);
+        std::fs::create_dir_all(t.archive.parent().unwrap()).unwrap();
+        std::fs::write(&t.archive, "x").unwrap();
+        assert!(t.place());
+        assert_eq!(std::fs::read(dir.join("installer/setup.exe")).unwrap(), b"x");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

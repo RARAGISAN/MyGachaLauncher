@@ -182,7 +182,8 @@ pub fn open_folder<R: Runtime>(app: AppHandle<R>, manifest_id: String, install_i
                 let i = install.unwrap();
                 let dm = get_manifest_info_by_id(&app, i.manifest_id).unwrap();
                 let gm = get_manifest(&app, dm.filename).unwrap();
-                let fp = Path::new(&i.directory).join(gm.paths.exe_filename);
+                let mut fp = crate::utils::game_exe_path(&i.directory, &i.runner_prefix, &gm);
+                if !fp.exists() && !gm.paths.installer_filename.is_empty() { fp = Path::new(&i.directory).join(&gm.paths.installer_filename); }
                 if fp.exists() {
                     match app.opener().reveal_item_in_dir(fp.as_path()) {
                         Ok(_) => {}

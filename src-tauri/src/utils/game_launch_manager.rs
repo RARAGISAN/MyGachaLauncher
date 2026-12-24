@@ -28,8 +28,10 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
     let runnerp = std::path::Path::new(gs.default_runner_path.as_str()).to_path_buf();
     let runnerpi = std::path::Path::new(install.runner_path.as_str()).to_path_buf();
     let runner = runnerpi.to_str().unwrap().to_string();
-    let game = gm.paths.exe_filename.clone();
-    let exe = gm.paths.exe_filename.clone().split('/').last().unwrap().to_string();
+    // Games that come as an installer: run it until the game shows up on drive C: of the prefix
+    let on_c_drive = !gm.paths.installer_filename.is_empty() && crate::utils::game_exe_path(&install.directory, &install.runner_prefix, &gm).exists();
+    let game = if gm.paths.installer_filename.is_empty() || on_c_drive { gm.paths.exe_filename.clone() } else { gm.paths.installer_filename.clone() };
+    let exe = game.split('/').last().unwrap().to_string();
     let toolid = get_steam_tool_appid(runnerpi.clone());
     let steamrtpp = runnerp.join("steamrt/").join(toolid.clone());
     let steamrt_path = steamrtpp.to_str().unwrap().to_string();
@@ -143,7 +145,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
     let nte_drive = if gm.biz == "nte_global" && is_proton { nte_game_drive(dirp) } else { None };
     if nte_drive.is_some() && !cpo.proton_compat_config.contains(&"gamedrive".to_string()) { cpo.proton_compat_config.push("gamedrive".to_string()); }
     let library = nte_drive.as_ref().map(|(library, _)| library.clone()).unwrap_or(dir.clone());
-    let drive = if let Some((_, folder)) = &nte_drive { format!("s:\\{folder}/{game}") } else if cpo.proton_compat_config.contains(&"gamedrive".to_string()) { format!("s:\\{game}") } else { format!("z:\\{dir}/{game}") };
+    let drive = if on_c_drive { format!("c:\\{game}") } else if let Some((_, folder)) = &nte_drive { format!("s:\\{folder}/{game}") } else if cpo.proton_compat_config.contains(&"gamedrive".to_string()) { format!("s:\\{game}") } else { format!("z:\\{dir}/{game}") };
 
     let mut args = install.launch_args.clone();
     let xxmi_forced = install.use_xxmi && (gm.biz == "wuwa_global" || gm.biz == "endfield_global" || gm.biz == "nap_global");

@@ -338,7 +338,7 @@ pub fn run_game_repair<R: Runtime>(h5: AppHandle<R>, payload: DownloadGamePayloa
                     let file_install_size = e.decompressed_size.parse::<u64>().unwrap_or(0);
                     if !archive_path.exists() { log::debug!("Archive {} not found at expected path, cannot extract ({}/{})", far, file_idx + 1, total_files); ok = false; break; }
                     log::debug!("Extracting archive {} to {} ({}/{})", far, extract_dir, file_idx + 1, total_files);
-                    let ext = fischl::utils::extract_archive_with_progress(far, extract_dir.clone(), false, None, {
+                    let ext = if target.plain { target.place() } else { fischl::utils::extract_archive_with_progress(far, extract_dir.clone(), false, None, {
                         let dlpayload = dlpayload.clone();
                         let h5 = h5.clone();
                         let instn = instn.clone();
@@ -354,7 +354,7 @@ pub fn run_game_repair<R: Runtime>(h5: AppHandle<R>, payload: DownloadGamePayloa
                             dlp.insert("phase", "3".to_string());
                             h5.emit("repair_progress", dlp.clone()).unwrap();
                         }
-                    });
+                    }) };
                     if !ext || target.output.as_ref().is_some_and(|o| !o.exists()) { ok = false; break; }
                     cumulative_install.fetch_add(file_install_size, Ordering::SeqCst);
                 }
