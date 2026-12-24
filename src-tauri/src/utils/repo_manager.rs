@@ -68,7 +68,8 @@ pub fn setup_official_repository<R: Runtime>(app: &AppHandle<R>, path: &PathBuf)
 
 // === CUSTOM REPOSITORIES ===
 
-const OFFICIAL_OWNER: &str = "TwintailTeam";
+/// Built-in repositories, highest priority first. They are never treated as custom ones.
+const OFFICIAL_REPOSITORIES: [&str; 4] = ["RARAGISAN/game-manifests", "RARAGISAN/runner-manifests", "TwintailTeam/game-manifests", "TwintailTeam/runner-manifests"];
 
 /// Why a custom repository could not be added. `code` maps to `repo_manager.errors.<code>` in the locales.
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -215,9 +216,8 @@ pub fn update_custom_repositories<R: Runtime>(app: &AppHandle<R>, path: &Path) {
 
     let mut errors = Vec::new();
     for r in get_repositories(app).unwrap_or_default() {
-        let Some((owner, name)) = r.github_id.split_once('/') else { continue };
-        if owner == OFFICIAL_OWNER { continue; }
-        let repo_path = path.join(owner).join(name);
+        if OFFICIAL_REPOSITORIES.contains(&r.github_id.as_str()) { continue; }
+        let repo_path = path.join(&r.github_id);
         if !repo_path.exists() { continue; }
         if let Err(e) = update_custom_repository(&repo_path) {
             log::warn!("Failed to update repository {}: {}", r.github_id, e);
@@ -325,132 +325,130 @@ pub fn load_manifests<R: Runtime>(app: &AppHandle<R>, data_path: PathBuf) {
         if !manifets_path.exists() {
             fs::create_dir_all(&manifets_path).unwrap();
         } else {
-            for p in repository_owner_dirs(&manifets_path) {
-                if p.is_dir() {
-                    for pp in fs::read_dir(p).unwrap() {
-                        let p = pp.unwrap().path();
-                        log::debug!("Loading manifests from: {}", p.display());
-                        #[cfg(debug_assertions)]
-                        { println!("Loading manifests from: {}", p.display()); }
-                        let repo_manifest = p.join("repository.json");
+            for p in repository_dirs(&manifets_path) {
+                log::debug!("Loading manifests from: {}", p.display());
+                #[cfg(debug_assertions)]
+                { println!("Loading manifests from: {}", p.display()); }
+                let repo_manifest = p.join("repository.json");
 
-                        if repo_manifest.exists() {
-                            let rma: RepositoryManifest = match read_json(&repo_manifest) {
-                                Ok(r) => r,
-                                Err(e) => { log::error!("Skipping repository {}: {}", p.display(), e); continue; }
+                if repo_manifest.exists() {
+                    let rma: RepositoryManifest = match read_json(&repo_manifest) {
+                        Ok(r) => r,
+                        Err(e) => { log::error!("Skipping repository {}: {}", p.display(), e); continue; }
+                    };
+
+                    let ml = app.state::<ManifestLoaders>().clone();
+
+                    let mut tmp = ml.game.0.write().unwrap();
+                    #[cfg(target_os = "linux")]
+                    let mut tmp1 = ml.runner.0.write().unwrap();
+
+                    for m in rma.manifests {
+                        if !is_plain_filename(&m) { log::error!("Skipping manifest {} from {}: not a plain file name", m, p.display()); continue; }
+                        let mp = p.join(&m.as_str());
+                        if mp.exists() {
+                            let manifest_data = match read_json(&mp) {
+                                Ok(d) => d,
+                                Err(e) => { log::error!("Skipping manifest {}: {}", mp.display(), e); continue; }
                             };
 
-                            let ml = app.state::<ManifestLoaders>().clone();
-
-                            let mut tmp = ml.game.0.write().unwrap();
-                            #[cfg(target_os = "linux")]
-                            let mut tmp1 = ml.runner.0.write().unwrap();
-
-                            for m in rma.manifests {
-                                if !is_plain_filename(&m) { log::error!("Skipping manifest {} from {}: not a plain file name", m, p.display()); continue; }
-                                let mp = p.join(&m.as_str());
-                                if mp.exists() {
-                                    let manifest_data = match read_json(&mp) {
-                                        Ok(d) => d,
-                                        Err(e) => { log::error!("Skipping manifest {}: {}", mp.display(), e); continue; }
-                                    };
-
-                                    match manifest_data {
-                                        ManifestData::Game(mi) => {
-                                            // Official repositories load first, so a custom one can never replace their games
-                                            if tmp.get(&m).is_some() { log::error!("Skipping manifest {}: another repository already provides it", mp.display()); continue; }
-                                            tmp.insert(m.clone(), mi.clone());
-                                            update_manifest_table(&app, m.clone(), mi.display_name.clone().as_str(), p.clone());
-                                            log::debug!("Loaded game manifest {}", m.as_str());
-                                            #[cfg(debug_assertions)]
-                                            { println!("Loaded game manifest {}", m.as_str()); }
-                                        }
-                                        #[cfg(target_os = "linux")]
-                                        ManifestData::Runner(ri) => {
-                                            tmp1.insert(m.clone(), ri.clone());
-                                            update_manifest_table(&app, m.clone(), ri.display_name.clone().as_str(), p.clone());
-                                            log::debug!("Loaded compatibility manifest {}", m.as_str());
-                                            #[cfg(debug_assertions)]
-                                            { println!("Loaded compatibility manifest {}", m.as_str()); }
-                                        }
-                                        #[cfg(target_os = "windows")]
-                                        ManifestData::Runner(_) => {}
-                                    }
-                                } else {
-                                    // Delete manifests that no longer exist
-                                    let dbm = get_manifest_info_by_filename(&app, m.clone());
-                                    if dbm.is_some() {
-                                        let ml = dbm.unwrap();
-                                        #[cfg(target_os = "linux")]
-                                        {
-                                            let dbr = crate::utils::db_manager::get_repository_info_by_id(&app, ml.repository_id.clone());
-                                            if dbr.is_some() {
-                                                let dbrr = dbr.unwrap();
-                                                if dbrr.github_id.contains("runner-manifests") {
-                                                    let installs = get_installs(&app);
-                                                    if installs.is_some() {
-                                                        let install = installs.unwrap();
-                                                        // Fallback installs that use deprecated runner
-                                                        for i in install {
-                                                            let ir = runner_from_runner_version(app, i.runner_version.clone()).unwrap_or_default();
-                                                            if ir == m {
-                                                                let file = fs::File::open(p.join("proton_cachyos.json")).unwrap();
-                                                                let reader = BufReader::new(file);
-                                                                let manifest_data = serde_json::from_reader(reader).unwrap();
-                                                                match manifest_data {
-                                                                    ManifestData::Game(_mi) => {}
-                                                                    #[cfg(target_os = "linux")]
-                                                                    ManifestData::Runner(ri) => {
-                                                                        let first = ri.versions.first().unwrap();
-                                                                        let np = i.runner_path.replace(i.runner_version.as_str(), first.version.as_str());
-                                                                        let pp = Path::new(&np).to_path_buf();
-                                                                        let installedr = get_installed_runner_info_by_version(&app, first.version.clone());
-                                                                        if installedr.is_none() { create_installed_runner(&app, first.version.clone(), true, np.clone()).unwrap(); } else { update_installed_runner_is_installed_by_version(&app, first.version.clone(), true); }
-                                                                        let mut dl_url = first.url.clone();
-                                                                        if let Some(ref urls) = first.urls { #[cfg(target_arch = "x86_64")] { dl_url = urls.x86_64.clone(); } #[cfg(target_arch = "aarch64")] { dl_url = if urls.aarch64.is_empty() { first.url.clone() } else { urls.aarch64.clone() }; } }
-                                                                        let mut dl_hash = first.hash.clone();
-                                                                        if let Some(ref urls) = first.urls { #[cfg(target_arch = "x86_64")] { dl_hash = urls.x86_64_hash.clone(); } #[cfg(target_arch = "aarch64")] { dl_hash = if urls.aarch64.is_empty() { first.hash.clone() } else { urls.aarch64_hash.clone() }; } }
-                                                                        if !pp.exists() {
-                                                                            fs::create_dir_all(&pp).unwrap();
-                                                                            run_async_command(async { fischl::compat::download_runner(dl_url.clone(), pp.to_str().unwrap().to_string(), dl_hash, true, move |_current, _total, _net, _disk| {}, move |_current, _total| {}).await });
-                                                                        } else {
-                                                                            run_async_command(async { fischl::compat::download_runner(dl_url, pp.to_str().unwrap().to_string(), dl_hash, true, move |_current, _total, _net, _disk| {}, move |_current, _total| {}).await });
-                                                                        }
-                                                                        update_install_runner_location_by_id(&app, i.id.clone(), np.clone());
-                                                                        update_install_runner_version_by_id(&app, i.id, first.version.clone());
-                                                                    }
-                                                                    #[cfg(target_os = "windows")]
-                                                                    ManifestData::Runner(_) => {}
+                            match manifest_data {
+                                ManifestData::Game(mi) => {
+                                    // Official repositories load first, so a custom one can never replace their games
+                                    if tmp.get(&m).is_some() { log::error!("Skipping manifest {}: another repository already provides it", mp.display()); continue; }
+                                    tmp.insert(m.clone(), mi.clone());
+                                    update_manifest_table(&app, m.clone(), mi.display_name.clone().as_str(), p.clone());
+                                    log::debug!("Loaded game manifest {}", m.as_str());
+                                    #[cfg(debug_assertions)]
+                                    { println!("Loaded game manifest {}", m.as_str()); }
+                                }
+                                #[cfg(target_os = "linux")]
+                                ManifestData::Runner(ri) => {
+                                    if tmp1.get(&m).is_some() { log::error!("Skipping manifest {}: another repository already provides it", mp.display()); continue; }
+                                    tmp1.insert(m.clone(), ri.clone());
+                                    update_manifest_table(&app, m.clone(), ri.display_name.clone().as_str(), p.clone());
+                                    log::debug!("Loaded compatibility manifest {}", m.as_str());
+                                    #[cfg(debug_assertions)]
+                                    { println!("Loaded compatibility manifest {}", m.as_str()); }
+                                }
+                                #[cfg(target_os = "windows")]
+                                ManifestData::Runner(_) => {}
+                            }
+                        } else {
+                            // Delete manifests that no longer exist
+                            let dbm = get_manifest_info_by_filename(&app, m.clone());
+                            if dbm.is_some() {
+                                let ml = dbm.unwrap();
+                                #[cfg(target_os = "linux")]
+                                {
+                                    let dbr = crate::utils::db_manager::get_repository_info_by_id(&app, ml.repository_id.clone());
+                                    if dbr.is_some() {
+                                        let dbrr = dbr.unwrap();
+                                        if dbrr.github_id.contains("runner-manifests") {
+                                            let installs = get_installs(&app);
+                                            if installs.is_some() {
+                                                let install = installs.unwrap();
+                                                // Fallback installs that use deprecated runner
+                                                for i in install {
+                                                    let ir = runner_from_runner_version(app, i.runner_version.clone()).unwrap_or_default();
+                                                    if ir == m {
+                                                        let file = fs::File::open(p.join("proton_cachyos.json")).unwrap();
+                                                        let reader = BufReader::new(file);
+                                                        let manifest_data = serde_json::from_reader(reader).unwrap();
+                                                        match manifest_data {
+                                                            ManifestData::Game(_mi) => {}
+                                                            #[cfg(target_os = "linux")]
+                                                            ManifestData::Runner(ri) => {
+                                                                let first = ri.versions.first().unwrap();
+                                                                let np = i.runner_path.replace(i.runner_version.as_str(), first.version.as_str());
+                                                                let pp = Path::new(&np).to_path_buf();
+                                                                let installedr = get_installed_runner_info_by_version(&app, first.version.clone());
+                                                                if installedr.is_none() { create_installed_runner(&app, first.version.clone(), true, np.clone()).unwrap(); } else { update_installed_runner_is_installed_by_version(&app, first.version.clone(), true); }
+                                                                let mut dl_url = first.url.clone();
+                                                                if let Some(ref urls) = first.urls { #[cfg(target_arch = "x86_64")] { dl_url = urls.x86_64.clone(); } #[cfg(target_arch = "aarch64")] { dl_url = if urls.aarch64.is_empty() { first.url.clone() } else { urls.aarch64.clone() }; } }
+                                                                let mut dl_hash = first.hash.clone();
+                                                                if let Some(ref urls) = first.urls { #[cfg(target_arch = "x86_64")] { dl_hash = urls.x86_64_hash.clone(); } #[cfg(target_arch = "aarch64")] { dl_hash = if urls.aarch64.is_empty() { first.hash.clone() } else { urls.aarch64_hash.clone() }; } }
+                                                                if !pp.exists() {
+                                                                    fs::create_dir_all(&pp).unwrap();
+                                                                    run_async_command(async { fischl::compat::download_runner(dl_url.clone(), pp.to_str().unwrap().to_string(), dl_hash, true, move |_current, _total, _net, _disk| {}, move |_current, _total| {}).await });
+                                                                } else {
+                                                                    run_async_command(async { fischl::compat::download_runner(dl_url, pp.to_str().unwrap().to_string(), dl_hash, true, move |_current, _total, _net, _disk| {}, move |_current, _total| {}).await });
                                                                 }
+                                                                update_install_runner_location_by_id(&app, i.id.clone(), np.clone());
+                                                                update_install_runner_version_by_id(&app, i.id, first.version.clone());
                                                             }
+                                                            #[cfg(target_os = "windows")]
+                                                            ManifestData::Runner(_) => {}
                                                         }
                                                     }
                                                 }
                                             }
                                         }
-                                        // Installs reference their manifest, deleting it from under them fails
-                                        if get_installs_by_manifest_id(&app, ml.id.clone()).is_none() { delete_manifest_by_id(app, ml.id).unwrap(); }
-                                    } // cleanup end
+                                    }
                                 }
-                            }
-                            drop(tmp);
-                            #[cfg(target_os = "linux")]
-                            drop(tmp1);
-                        } else {
-                            log::debug!("Failed to load manifests from {}! Not a valid KeqingLauncher repository?", p.display());
-                            #[cfg(debug_assertions)]
-                            { println!("Failed to load manifests from {}! Not a valid KeqingLauncher repository?", p.display()); }
+                                // Installs reference their manifest, deleting it from under them fails
+                                if get_installs_by_manifest_id(&app, ml.id.clone()).is_none() { delete_manifest_by_id(app, ml.id).unwrap(); }
+                            } // cleanup end
                         }
                     }
+                    drop(tmp);
+                    #[cfg(target_os = "linux")]
+                    drop(tmp1);
+                } else {
+                    log::debug!("Failed to load manifests from {}! Not a valid KeqingLauncher repository?", p.display());
+                    #[cfg(debug_assertions)]
+                    { println!("Failed to load manifests from {}! Not a valid KeqingLauncher repository?", p.display()); }
                 }
             }
         }
         cleanup_unloaded_manifests(app);
     }
 
-fn repository_owner_dirs(path: &Path) -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = fs::read_dir(path).unwrap().map(|d| d.unwrap().path()).collect();
-    dirs.sort_by_key(|d| (d.file_name().is_none_or(|n| n != OFFICIAL_OWNER), d.clone()));
+/// Every "<owner>/<name>" directory, official repositories first.
+fn repository_dirs(path: &Path) -> Vec<PathBuf> {
+    let subdirs = |p: &Path| -> Vec<PathBuf> { fs::read_dir(p).unwrap().map(|d| d.unwrap().path()).filter(|d| d.is_dir()).collect() };
+    let mut dirs: Vec<PathBuf> = subdirs(path).iter().flat_map(|owner| subdirs(owner)).collect();
+    dirs.sort_by_key(|d| (OFFICIAL_REPOSITORIES.iter().position(|r| *d == path.join(r)).unwrap_or(OFFICIAL_REPOSITORIES.len()), d.clone()));
     dirs
 }
 
@@ -625,6 +623,15 @@ mod tests {
             assert_eq!(read_game_repository(&dir).unwrap_err().code, code);
             fs::remove_dir_all(dir).unwrap();
         }
+    }
+
+    #[test]
+    fn official_repositories_load_first() {
+        let dir = temp_dir();
+        for r in ["Aaa/games", "RARAGISAN/another", "TwintailTeam/game-manifests", "RARAGISAN/game-manifests"] { fs::create_dir_all(dir.join(r)).unwrap(); }
+        let expected = ["RARAGISAN/game-manifests", "TwintailTeam/game-manifests", "Aaa/games", "RARAGISAN/another"].map(|r| dir.join(r));
+        assert_eq!(repository_dirs(&dir), expected);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
