@@ -349,7 +349,7 @@ pub fn recommend(reports: &[Report], hw: &Hardware, now: i64, resolve_runner: im
 /// Pick the launcher runner for a Proton family: the best reported version it offers, else its newest one.
 /// `available` is ordered newest first, as in the runner manifests.
 pub fn match_runner(family: &str, versions: &[String], available: &[String]) -> Option<String> {
-    let suffix = match family { "ge" => "proton-ge", "cachyos" => "proton-cachyos", "em" => "proton-em", "valve" => "proton-vanilla", _ => return None };
+    let suffix = match family { "ge" => "proton-ge", "cachyos" => "proton-cachyos", "em" => "proton-em", "dw" => "proton-dw", "valve" => "proton-vanilla", _ => return None };
     let of_family: Vec<&String> = available.iter().filter(|v| v.ends_with(suffix)).collect();
     versions.iter().find_map(|v| {
         let wanted = format!("{v}-{suffix}");
@@ -425,10 +425,11 @@ mod tests {
 
     #[test]
     fn matches_launcher_runners() {
-        let available: Vec<String> = ["11.19-proton-ge", "10.34-proton-ge", "11.0-20260703-proton-cachyos"].iter().map(|s| s.to_string()).collect();
+        let available: Vec<String> = ["11.19-proton-ge", "10.34-proton-ge", "11.0-20260703-proton-cachyos", "11.0-20-proton-dw"].iter().map(|s| s.to_string()).collect();
         assert_eq!(match_runner("ge", &["10.99".into(), "10.34".into()], &available).as_deref(), Some("10.34-proton-ge"));
         assert_eq!(match_runner("ge", &[], &available).as_deref(), Some("11.19-proton-ge"));
-        assert_eq!(match_runner("dw", &["11.0".into()], &available), None);
+        assert_eq!(match_runner("dw", &["11.0".into()], &available).as_deref(), Some("11.0-20-proton-dw"));
+        assert_eq!(match_runner("em", &[], &available), None);
     }
 
     #[test]
