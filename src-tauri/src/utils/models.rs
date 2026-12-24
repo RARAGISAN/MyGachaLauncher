@@ -207,6 +207,9 @@ pub struct VersionAssets {
     pub game_icon: String,
     pub game_background: String,
     pub game_live_background: Option<String>,
+    /// Vertical 2:3 cover for the games grid
+    #[serde(default)]
+    pub game_cover: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

@@ -1,7 +1,8 @@
-import { useMemo, useState, type SyntheticEvent } from "react";
+import { useMemo, useState } from "react";
 import { LayoutGrid, Lightbulb, Search } from "lucide-react";
 import { PAGES } from "./PAGES";
 import PageHeader from "../common/PageHeader";
+import GameCover from "../common/GameCover";
 import ProtonBadge from "../common/ProtonBadge";
 import { translate } from "../../utils/i18n";
 import { isLinux } from "../../utils/imagePreloader";
@@ -13,7 +14,7 @@ export interface GridGame {
     manifest_id: string;
     manifest_enabled: boolean;
     latest_version: string;
-    assets: { game_icon: string; game_background: string };
+    assets: { game_icon: string; game_background: string; game_cover?: string | null };
 }
 
 interface GamesPageProps {
@@ -24,9 +25,6 @@ interface GamesPageProps {
     onSelectGame: (biz: string) => void;
     onOpenTips: (biz: string) => void;
 }
-
-// Offline, show the plain card instead of a broken image icon
-const hideBroken = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.visibility = "hidden"; };
 
 export default function GamesPage({ setCurrentPage, games, installs, ratings, onSelectGame, onOpenTips }: GamesPageProps) {
     const [query, setQuery] = useState("");
@@ -72,37 +70,37 @@ export default function GamesPage({ setCurrentPage, games, installs, ratings, on
                 {visible.length === 0 ? (
                     <p className="text-center text-white/60 mt-16">{translate("games_page.no_results")}</p>
                 ) : (
-                    <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
+                    <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(190px,1fr))]">
                         {visible.map(game => {
                             const isInstalled = installed.has(game.manifest_id);
                             return (
-                                <div key={game.biz} className="flex flex-col rounded-xl overflow-hidden bg-zinc-900/90 border border-white/10 hover:border-purple-500/50 focus-within:border-purple-500/50 transition-colors">
-                                    <button onClick={() => onSelectGame(game.biz)} className="text-left outline-none group" aria-label={game.display_name}>
-                                        <div className="relative aspect-video bg-zinc-800 overflow-hidden">
-                                            <img src={game.assets.game_background} alt="" loading="lazy" decoding="async" onError={hideBroken} className={`w-full h-full object-cover transition-opacity ${isInstalled ? "" : "opacity-60 group-hover:opacity-100"}`} />
-                                        </div>
-                                        <div className="flex items-center gap-3 p-3">
-                                            <img src={game.assets.game_icon} alt="" loading="lazy" decoding="async" onError={hideBroken} className="w-10 h-10 rounded-lg flex-shrink-0" />
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-semibold text-white truncate" title={game.display_name}>{game.display_name}</p>
-                                                <p className={`text-xs ${isInstalled ? "text-emerald-400" : "text-white/50"}`}>
-                                                    {translate(isInstalled ? "games_page.installed_label" : "games_page.not_installed_label")}
-                                                </p>
-                                            </div>
-                                        </div>
+                                <div key={game.biz} className="min-w-0">
+                                    <button
+                                        onClick={() => onSelectGame(game.biz)}
+                                        aria-label={game.display_name}
+                                        className="relative block w-full aspect-[2/3] rounded-lg overflow-hidden bg-zinc-800 ring-1 ring-white/10 shadow-lg shadow-black/40 outline-none transition duration-200 hover:scale-[1.03] hover:ring-2 hover:ring-purple-500 focus-visible:ring-2 focus-visible:ring-purple-500"
+                                    >
+                                        <GameCover biz={game.biz} name={game.display_name} cover={game.assets.game_cover} background={game.assets.game_background} icon={game.assets.game_icon} />
+                                        {isLinux && <span className="absolute top-2 left-2 drop-shadow-md"><ProtonBadge rating={ratings[game.biz]} /></span>}
                                     </button>
-                                    {isLinux && (
-                                        <div className="flex items-center justify-between gap-2 px-3 pb-3 mt-auto">
-                                            <ProtonBadge rating={ratings[game.biz]} />
+                                    <div className="flex items-center gap-2 mt-2">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-semibold text-white truncate" title={game.display_name}>{game.display_name}</p>
+                                            <p className={`text-xs ${isInstalled ? "text-emerald-400" : "text-white/50"}`}>
+                                                {translate(isInstalled ? "games_page.installed_label" : "games_page.not_installed_label")}
+                                            </p>
+                                        </div>
+                                        {isLinux && (
                                             <button
                                                 onClick={() => onOpenTips(game.biz)}
-                                                className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs text-purple-300 hover:text-white hover:bg-purple-500/20 transition-colors whitespace-nowrap"
+                                                title={translate("games_page.tips_button")}
+                                                aria-label={`${translate("games_page.tips_button")}: ${game.display_name}`}
+                                                className="p-2 rounded-lg text-purple-300 hover:text-white hover:bg-purple-500/20 transition-colors flex-shrink-0"
                                             >
-                                                <Lightbulb className="w-3.5 h-3.5" />
-                                                {translate("games_page.tips_button")}
+                                                <Lightbulb className="w-4 h-4" />
                                             </button>
-                                        </div>
-                                    )}
+                                        )}
+                                    </div>
                                 </div>
                             );
                         })}
