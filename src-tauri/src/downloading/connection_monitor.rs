@@ -56,7 +56,7 @@ pub fn start_connection_monitor<R: Runtime>(app: AppHandle<R>) {
 }
 
 async fn check_connectivity() -> bool {
-    let endpoints = ["https://store.steampowered.com", "https://one.one.one.one", "https://twintaillauncher.app"];
+    let endpoints = ["https://store.steampowered.com", "https://one.one.one.one", "https://github.com"];
     for endpoint in endpoints {
         match fischl::utils::check_network_status(endpoint.to_string()).await {
             Ok(response) => { if response.status().is_success() || response.status().as_u16() == 204 { return true; } }

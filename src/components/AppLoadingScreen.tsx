@@ -58,7 +58,7 @@ const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ progress, message, 
                         <img
                             src="/launcher-icon.png"
                             srcSet="/launcher-icon.png 1x, /launcher-icon-128.png 2x"
-                            alt="TwintailLauncher"
+                            alt="MyGachaLauncher"
                             className="relative w-full h-full object-contain drop-shadow-2xl animate-[pulse_3s_ease-in-out_infinite]"
                             onError={(e) => {
                                 e.currentTarget.style.display = 'none';
@@ -68,7 +68,7 @@ const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ progress, message, 
 
                     <div className="text-center space-y-1">
                         <h1 className="text-3xl font-bold bg-gradient-to-br from-white via-white to-white/60 bg-clip-text text-transparent tracking-tight">
-                            TwintailLauncher
+                            MyGachaLauncher
                         </h1>
                     </div>
                 </div>

@@ -26,7 +26,7 @@ use crate::downloading::RunnerDownloadPayload;
 #[cfg(target_os = "linux")]
 use crate::utils::db_manager::{create_installed_runner, get_installed_runner_info_by_version, update_install_shortcut_is_steam_by_id, update_installed_runner_is_installed_by_version};
 #[cfg(target_os = "linux")]
-use crate::utils::{is_flatpak, run_async_command, runner_from_runner_version, repo_manager::get_compatibility, shortcuts::{add_desktop_shortcut, add_steam_shortcut, remove_steam_shortcut}};
+use crate::utils::{APP_ID, BIN_NAME, is_flatpak, run_async_command, runner_from_runner_version, repo_manager::get_compatibility, shortcuts::{add_desktop_shortcut, desktop_shortcut_file_name, add_steam_shortcut, remove_steam_shortcut}};
 #[cfg(target_os = "linux")]
 use std::time::{SystemTime, UNIX_EPOCH};
 #[cfg(target_os = "linux")]
@@ -928,14 +928,14 @@ pub fn add_shortcut<R: Runtime>(app: AppHandle<R>, install_id: String, shortcut_
         match shortcut_type.as_str() {
             "desktop" => {
                 let base = app.path().home_dir().unwrap().join(".local/share/applications");
-                let file = base.join(format!("{}.desktop", install.name.as_str()));
-                let bin_name = if is_flatpak() { "flatpak run app.twintaillauncher.ttl" } else { "twintaillauncher" };
-                let icon = if is_flatpak() { "app.twintaillauncher.ttl" } else { "twintaillauncher" };
+                let file = base.join(desktop_shortcut_file_name(install.name.as_str()));
+                let bin_name = if is_flatpak() { format!("flatpak run {APP_ID}") } else { BIN_NAME.to_string() };
+                let icon = if is_flatpak() { APP_ID } else { BIN_NAME };
 
                 let content = format!(
                     r#"[Desktop Entry]
 Categories=Game;
-Comment=Launch this game using TwintailLauncher
+Comment=Launch this game using MyGachaLauncher
 Exec={} --install={}
 Icon={}
 Name={}
@@ -963,11 +963,12 @@ Type=Application
                 let m = get_manifest(&app, manifest.filename).unwrap();
                 let launchargs = format!("--install={}", install.id.as_str());
 
+                let exe = if is_flatpak() { format!("flatpak run {APP_ID}") } else { BIN_NAME.to_string() };
                 let shortcut = Shortcut {
                     order: "",
-                    app_id: calculate_app_id(m.paths.exe_filename.as_str(), install.name.as_str()),
+                    app_id: calculate_app_id(exe.as_str(), install.name.as_str()),
                     app_name: install.name.as_str(),
-                    exe: if is_flatpak() { "flatpak run app.twintaillauncher.ttl" } else { "twintaillauncher" },
+                    exe: exe.as_str(),
                     start_dir: install.directory.as_str(),
                     icon: install.game_icon.as_str(),
                     shortcut_path: "",
@@ -980,7 +981,7 @@ Type=Application
                     dev_kit_game_id: "",
                     dev_kit_overrite_app_id: 0,
                     last_play_time: SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() as u32,
-                    tags: vec!["twintaillauncher", "ttl"],
+                    tags: vec![BIN_NAME],
                 };
 
                 if flatpak_steam.exists() {
@@ -1010,8 +1011,8 @@ Type=Application
         match shortcut_type.as_str() {
             "desktop" => {
                 let base = app.path().desktop_dir().unwrap();
-                let bin_name = app.path().app_local_data_dir().unwrap().join("twintaillauncher.exe");
-                let file = base.join(format!("{}.lnk", shortcut_file_name(install.name.as_str())));
+                let bin_name = std::env::current_exe().unwrap();
+                let file = base.join(format!("{} ({}).lnk", shortcut_file_name(install.name.as_str()), crate::utils::APP_NAME));
                 let sl = shortcuts_rs::ShellLink::new(bin_name.as_path(), Some(format!("--install={}", install.id.as_str())), Some(install.name.clone()), None).unwrap();
                 let r = sl.create_lnk(file.as_path());
                 if r.is_ok() {
@@ -1034,7 +1035,7 @@ pub fn remove_shortcut<R: Runtime>(app: AppHandle<R>, install_id: String, shortc
         match shortcut_type.as_str() {
             "desktop" => {
                 let base = app.path().home_dir().unwrap().join(".local/share/applications");
-                let file = base.join(format!("{}.desktop", install.name.as_str()));
+                let file = base.join(desktop_shortcut_file_name(install.name.as_str()));
                 if !file.exists() { fs::write(file.clone(), "").unwrap(); }
 
                 let status = remove_desktop_shortcut(file.clone());
@@ -1085,7 +1086,7 @@ pub fn remove_shortcut<R: Runtime>(app: AppHandle<R>, install_id: String, shortc
         match shortcut_type.as_str() {
             "desktop" => {
                 let base = app.path().desktop_dir().unwrap();
-                let file = base.join(format!("{}.lnk", shortcut_file_name(install.name.as_str())));
+                let file = base.join(format!("{} ({}).lnk", shortcut_file_name(install.name.as_str()), crate::utils::APP_NAME));
 
                 let status = remove_desktop_shortcut(file.clone());
                 if status {

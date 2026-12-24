@@ -31,6 +31,17 @@ fn check_steam_user_data_dir(steam_userdata_dir: PathBuf) -> Vec<String> {
     folders
 }
 
+/// TwintailLauncher names its shortcuts after the game too, so tell ours apart by the launcher they start
+fn is_own_shortcut(shortcut: &Shortcut, appname: &str) -> bool {
+    shortcut.app_name == appname && shortcut.exe.contains(crate::utils::BIN_NAME)
+}
+
+/// Includes the launcher name so it can't replace or delete a TwintailLauncher shortcut for the same game
+#[cfg(target_os = "linux")]
+pub fn desktop_shortcut_file_name(name: &str) -> String {
+    format!("{} ({}).desktop", name, crate::utils::APP_NAME)
+}
+
 #[allow(dead_code)]
 pub fn add_steam_shortcut(file: PathBuf, appname: &str, shortcut: Shortcut) -> bool {
     let dir = check_steam_user_data_dir(file.clone());
@@ -45,7 +56,7 @@ pub fn add_steam_shortcut(file: PathBuf, appname: &str, shortcut: Shortcut) -> b
             match reader {
                 Ok(data) => {
                     let mut shortcuts = parse_shortcuts(data.as_slice()).unwrap();
-                    let shortcut_exists = shortcuts.clone().iter().filter(|shortcutt| shortcutt.app_name == appname).count() > 0;
+                    let shortcut_exists = shortcuts.clone().iter().filter(|shortcutt| is_own_shortcut(shortcutt, appname)).count() > 0;
                     if shortcut_exists { continue }
                     shortcuts.push(shortcut.clone());
                     let parsed = shortcuts_to_bytes(&shortcuts);
@@ -85,9 +96,9 @@ pub fn remove_steam_shortcut(file: PathBuf, appname: &str) -> bool {
         match reader {
             Ok(data) => {
                 let mut shortcuts = parse_shortcuts(data.as_slice()).unwrap();
-                let shortcut_exists = shortcuts.clone().iter().filter(|shortcutt| shortcutt.app_name == appname).count() > 0;
+                let shortcut_exists = shortcuts.clone().iter().filter(|shortcutt| is_own_shortcut(shortcutt, appname)).count() > 0;
                 if !shortcut_exists { continue }
-                let index= shortcuts.iter().position(|s| s.app_name == appname).unwrap();
+                let index= shortcuts.iter().position(|s| is_own_shortcut(s, appname)).unwrap();
 
                 shortcuts.remove(index);
                 let parsed = shortcuts_to_bytes(&shortcuts);
@@ -145,7 +156,7 @@ fn update_desktop_shortcut(old_desktop_path: PathBuf, new_name: String, base_dir
         let updated_lines: Vec<String> = lines.iter().map(|line| { if line.starts_with("Name=") { format!("Name={}", new_name) } else { line.to_string() } }).collect();
         updated_lines.join("\n")
     };
-    let new_desktop_path = base_dir.join(format!("{}.desktop", new_name));
+    let new_desktop_path = base_dir.join(desktop_shortcut_file_name(&new_name));
     if old_desktop_path == new_desktop_path {
         return match fs::write(&old_desktop_path, updated_content) {
             Ok(_) => true,

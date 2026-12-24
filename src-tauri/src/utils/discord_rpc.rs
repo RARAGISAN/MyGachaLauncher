@@ -2,9 +2,12 @@ use rpcdiscord::{DiscordIpc,DiscordIpcClient,activity};
 use tauri::{AppHandle, Runtime};
 use crate::utils::models::{GameManifest, LauncherInstall};
 
-const CLIENT_ID: &str = "1472729008675491872";
+// Discord shows the name and artwork of the application behind this ID. TwintailLauncher's ID would present this
+// launcher as Twintail, so activity stays off until MyGachaLauncher has an application of its own.
+const CLIENT_ID: &str = "";
 
 pub fn init<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: GameManifest) -> Option<DiscordIpcClient> {
+    if CLIENT_ID.is_empty() { return None; }
     let mut client = DiscordIpcClient::new(CLIENT_ID).ok()?;
     if client.connect().is_err() { return None; }
 
@@ -31,7 +34,7 @@ pub fn init<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: GameMa
     };
     let start = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
     let ver = app.config().version.clone().unwrap_or_default();
-    let small_txt = format!("TwintailLauncher v{ver}");
+    let small_txt = format!("MyGachaLauncher v{ver}");
     let details = install.name[..install.name.rfind(" (").and_then(|ri| install.name[..ri].rfind(' ')).unwrap_or(install.name.len())].to_string();
     let platform_string = if cfg!(target_os = "linux") { "Linux" } else if cfg!(target_os = "windows") { "Windows" } else { "MacOS" };
     let state = format!("In Game on {platform_string}");
