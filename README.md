@@ -56,7 +56,7 @@ pnpm build:windows
 You can find built binaries in `target/release` for current os, `target/x86_64-unknown-linux-gnu` for Linux cross compile and `target/x86_64-pc-windows-msvc` for Windows cross compile.
 
 ### Relationship to TwintailLauncher
-Game and runner lists, and some extra packages, are still downloaded from the repositories and servers of the TwintailTeam. Discord activity is turned off until this project has its own Discord application.
+The game and runner lists are based on the ones the TwintailTeam maintains, and some extra packages are still downloaded from their servers. Discord activity is turned off until this project has its own Discord application.
 
 ## License and credits
 MyGachaLauncher is free software under the [GNU General Public License v3.0](LICENSE), the same license as TwintailLauncher. Copyright of the original code stays with the TwintailTeam and [its contributors](https://github.com/TwintailTeam/TwintailLauncher/graphs/contributors). See [NOTICE.md](NOTICE.md) for what was changed.
