@@ -10,7 +10,7 @@ pub struct NetworkStatus {
 
 #[tauri::command]
 pub async fn check_network_connectivity() -> NetworkStatus {
-    let endpoints = ["https://store.steampowered.com", "https://one.one.one.one", "https://twintaillauncher.app"];
+    let endpoints = ["https://store.steampowered.com", "https://one.one.one.one", "https://github.com"];
 
     let mut best_latency: Option<u64> = None;
     for endpoint in endpoints {

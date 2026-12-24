@@ -5,7 +5,6 @@ import { PAGES } from "./components/pages/PAGES.ts";
 import { invoke } from "@tauri-apps/api/core";
 import SidebarSettings from "./components/sidebar/SidebarSettings.tsx";
 import SidebarIconInstall from "./components/sidebar/SidebarIconInstall.tsx";
-import SidebarLink from "./components/sidebar/SidebarLink.tsx";
 import { preloadImages, isLinux, isImagePreloaded } from "./utils/imagePreloader";
 import AppLoadingScreen from "./components/AppLoadingScreen";
 import SidebarManifests from "./components/sidebar/SidebarManifests.tsx";
@@ -489,10 +488,6 @@ export default class App extends React.Component<any, any> {
                                 ] : []),
                                 // Settings
                                 <SidebarSettings key="settings" popup={this.state.openPopup} setOpenPopup={this.setOpenPopup} currentPage={this.state.currentPage} setCurrentPage={this.setCurrentPage} />,
-                                // Discord
-                                <SidebarLink key="discord" popup={this.state.openPopup} title={translate("sidebar.discord")} iconType={"discord"} uri={"https://discord.gg/nDMJDwuj7s"} />,
-                                // Donate
-                                <SidebarLink key="donate" popup={this.state.openPopup} title={translate("sidebar.support")} iconType={"donate"} uri={"https://ko-fi.com/twintailteam"} />,
                             ];
 
                             return (

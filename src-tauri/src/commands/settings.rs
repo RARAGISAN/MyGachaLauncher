@@ -656,13 +656,14 @@ pub fn open_in_prefix<R: Runtime>(app: AppHandle<R>, install_id: String, path_ty
 #[tauri::command]
 pub async fn check_app_update<R: Runtime>(app: AppHandle<R>) -> bool {
     tokio::task::spawn_blocking(move || {
-        let Some(r) = fischl::utils::get_github_release("TwintailTeam/TwintailLauncher".to_string()) else { return false; };
-        let v = r.tag_name.unwrap_or_default().replace("ttl-v", "");
+        let Some(r) = fischl::utils::get_github_release(crate::utils::GITHUB_REPO.to_string()) else { return false; };
+        let v = r.tag_name.unwrap_or_default().trim_start_matches('v').to_string();
+        if v.is_empty() { return false; }
         let cfg = app.config();
         match compare_version(cfg.version.clone().unwrap().as_str(), v.as_str()) {
-            std::cmp::Ordering::Less => { log::info!("You are running outdated version of TwintailLauncher!"); true }
-            std::cmp::Ordering::Equal => { log::info!("You are running up to date version of TwintailLauncher!"); false }
-            std::cmp::Ordering::Greater => { log::info!("You are running newer version of TwintailLauncher! Is it dev build?"); false }
+            std::cmp::Ordering::Less => { log::info!("You are running outdated version of MyGachaLauncher!"); true }
+            std::cmp::Ordering::Equal => { log::info!("You are running up to date version of MyGachaLauncher!"); false }
+            std::cmp::Ordering::Greater => { log::info!("You are running newer version of MyGachaLauncher! Is it dev build?"); false }
         }
     }).await.unwrap_or(false)
 }

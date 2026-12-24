@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report issues about TTL
+about: Report issues about MyGachaLauncher
 title: ''
 labels: Bug, Oh shit! I need help
 assignees: ''
@@ -26,7 +26,7 @@ type: Bug
 
   1. OS / Distro: [e.g. Arch Linux x86_64]
   2. Flatpak application: [Yes / No]
-  3. Application version: [e.g. 2.3.0]
+  3. Application version: [e.g. 1.0.0]
   4. Game name & version: [e.g. ZenlessZoneZero 3.0.0]
   5. Runner version: [e.g. proton-cachyos-11-20260702]
   6. Hardware information: [GPU + driver, CPU, iGPU — e.g. NVIDIA 1660 Ti, open kernel modules (latest), Intel CPU + iGPU]

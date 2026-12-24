@@ -1,9 +1,9 @@
 ---
 name: Game request
-about: Submit game to be added to TTL
+about: Submit game to be added to MyGachaLauncher
 title: "[Game request] "
 labels: Game request
-assignees: TukanDev
+assignees: ''
 type: Game Request
 
 ---

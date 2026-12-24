@@ -1,8 +1,9 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
-    "productName": "twintaillauncher",
-    "version": "2.5.5",
-    "identifier": "twintaillauncher",
+    "productName": "mygachalauncher",
+    "mainBinaryName": "mygachalauncher",
+    "version": "1.0.0",
+    "identifier": "io.github.raragisan.mygachalauncher",
     "build": {
         "beforeDevCommand": "pnpm dev",
         "devUrl": "http://localhost:1420",
@@ -13,7 +14,7 @@
     "app": {
         "windows": [
             {
-                "title": "Twintail Launcher",
+                "title": "MyGachaLauncher",
                 "width": 1280,
                 "height": 720,
                 "minWidth": 1280,
@@ -33,15 +34,18 @@
     },
     "bundle": {
         "active": true,
+        "publisher": "RARAGISAN",
+        "homepage": "https://github.com/RARAGISAN/MyGachaLauncher",
+        "license": "GPL-3.0-only",
         "targets": ["deb", "nsis"],
         "linux": {
             "deb": {
                 "files": {
-                    "/usr/share/applications/twintaillauncher.desktop": "../twintaillauncher.desktop"
+                    "/usr/share/applications/mygachalauncher.desktop": "../mygachalauncher.desktop"
                 }
             },
             "rpm": {
-                "desktopTemplate": "../twintaillauncher.desktop"
+                "desktopTemplate": "../mygachalauncher.desktop"
             }
         },
         "resources": [

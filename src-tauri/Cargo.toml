@@ -1,8 +1,11 @@
 [package]
+# Internal crate name, kept from TwintailLauncher so upstream changes merge cleanly.
+# The shipped binary and packages are named in tauri.conf.json.
 name = "twintaillauncher"
-version = "2.5.5"
+version = "1.0.0"
 description = "A multi-platform launcher for your anime games"
-authors = ["TwintailTeam"]
+authors = ["MyGachaLauncher contributors"]
+license = "GPL-3.0-only"
 edition = "2024"
 
 [lib]

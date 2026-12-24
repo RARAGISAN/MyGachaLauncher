@@ -131,6 +131,13 @@ pub fn register_listeners<R: Runtime>(app: &AppHandle<R>) {
     });
 }
 
+pub const APP_NAME: &str = "MyGachaLauncher";
+/// Must match `identifier` in tauri.conf.json, and doubles as the Flatpak ID
+pub const APP_ID: &str = "io.github.raragisan.mygachalauncher";
+/// Must match `mainBinaryName` in tauri.conf.json
+pub const BIN_NAME: &str = "mygachalauncher";
+pub const GITHUB_REPO: &str = "RARAGISAN/MyGachaLauncher";
+
 pub fn show_dialog_with_callback<R: Runtime>(app: &AppHandle<R>, dialog_type: &str, title: &str, message: &str, buttons: Option<Vec<&str>>, callback_id: Option<&str>, variables: Option<std::collections::HashMap<&str, &str>>) {
     #[derive(serde::Serialize, Clone)]
     struct DialogPayload {
@@ -142,6 +149,8 @@ pub fn show_dialog_with_callback<R: Runtime>(app: &AppHandle<R>, dialog_type: &s
         #[serde(skip_serializing_if = "Option::is_none")]
         variables: Option<std::collections::HashMap<String, String>>,
     }
+    // Call sites still pass the original project's name, so that changes from it and from open branches merge cleanly
+    let title = if title == "TwintailLauncher" { APP_NAME } else { title };
     let payload = DialogPayload {
         dialog_type: dialog_type.to_string(),
         title: title.to_string(),
@@ -431,7 +440,7 @@ pub fn raise_fd_limit(new_limit: i32) {
 
 
 pub fn prevent_system_idle(is_idle: bool) -> Option<keepawake::KeepAwake> {
-    keepawake::Builder::default().display(false).sleep(false).idle(is_idle).reason("TwintailLauncher requested action").app_name("TwintailLauncher").app_reverse_domain("app.twintaillauncher.ttl").create().ok()
+    keepawake::Builder::default().display(false).sleep(false).idle(is_idle).reason("MyGachaLauncher requested action").app_name(APP_NAME).app_reverse_domain(APP_ID).create().ok()
 }
 
 #[cfg(target_os = "linux")]

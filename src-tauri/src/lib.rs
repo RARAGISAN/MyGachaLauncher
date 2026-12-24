@@ -35,7 +35,7 @@ pub struct DownloadState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let logger = tauri_plugin_log::Builder::new().filter(|metadata| !metadata.target().contains("h2")).filter(|metadata| !metadata.target().contains("tracing")).filter(|metadata| !metadata.target().contains("hyper")).max_file_size(8000000).clear_targets().targets([tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir { file_name: Some("twintaillauncher".to_string()) })]).rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5)).timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal).level(if cfg!(debug_assertions) { log::LevelFilter::Trace } else { if std::env::var("TTL_DEBUG").is_ok() { log::LevelFilter::Debug } else { log::LevelFilter::Info } }).build();
+    let logger = tauri_plugin_log::Builder::new().filter(|metadata| !metadata.target().contains("h2")).filter(|metadata| !metadata.target().contains("tracing")).filter(|metadata| !metadata.target().contains("hyper")).max_file_size(8000000).clear_targets().targets([tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir { file_name: Some(utils::BIN_NAME.to_string()) })]).rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5)).timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal).level(if cfg!(debug_assertions) { log::LevelFilter::Trace } else { if std::env::var("TTL_DEBUG").is_ok() { log::LevelFilter::Debug } else { log::LevelFilter::Info } }).build();
     let builder = {
         #[cfg(target_os = "linux")]
         {
@@ -148,7 +148,7 @@ pub fn run() {
             game_launch, check_game_running, get_download_sizes, get_resume_states, update_install_mangohud_config_path, update_settings_default_mangohud_config_path, add_shortcut, remove_shortcut, pause_game_download, queue_move_up, queue_move_down, queue_remove, queue_set_paused, queue_activate_job, queue_reorder, queue_resume_job, get_download_queue_state, queue_clear_completed,
             add_installed_runner, remove_installed_runner, get_installed_runner_by_version, get_installed_runner_by_id, list_installed_runners, update_installed_runner_install_status, is_steamrt_installed, check_network_connectivity, check_app_update, get_locale, list_locales, update_settings_app_lang_cmd])
         .build(tauri::generate_context!())
-        .expect("Error while running TwintailLauncher!");
+        .expect("Error while running MyGachaLauncher!");
 
     builder.run(|app, event| {
         match &event {
