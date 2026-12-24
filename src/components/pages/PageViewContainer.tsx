@@ -40,6 +40,8 @@ interface PageViewContainerProps {
     globalSettings: any;
     fetchSettings: () => void;
     availableLocales: { value: string; label: string }[];
+    reposList: any[];
+    fetchRepositories: () => any;
 
     // Downloads props
     downloadQueueState: DownloadQueueStatePayload | null;
@@ -66,6 +68,8 @@ export default function PageViewContainer({
     globalSettings,
     fetchSettings,
     availableLocales,
+    reposList,
+    fetchRepositories,
     downloadQueueState,
     downloadProgressByJobId,
     installs,
@@ -124,6 +128,8 @@ export default function PageViewContainer({
                         fetchSettings={fetchSettings}
                         setCurrentPage={setCurrentPage}
                         availableLocales={availableLocales}
+                        reposList={reposList}
+                        fetchRepositories={fetchRepositories}
                     />
                 )}
                 {currentPage === PAGES.DOWNLOADS && (

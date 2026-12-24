@@ -548,7 +548,8 @@
       "downloads": "Pobieranie",
       "files": "Pliki i ścieżki",
       "general": "Ogólne",
-      "linux": "Opcje Linuxa"
+      "linux": "Opcje Linuxa",
+      "sources": "Źródła gier"
     },
     "title": "Ustawienia Launchera"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "Dodaj repozytorium",
     "add_repo_title": "Dodaj repozytorium",
+    "added": "Dodano {repository}: {games}",
+    "adding": "Dodawanie...",
     "advanced_options": "Opcje zaawansowane",
+    "auto_update": {
+      "label": "Aktualizuj własne repozytoria przy starcie",
+      "description": "Pobiera najnowsze manifesty dodanych repozytoriów przy każdym uruchomieniu launchera."
+    },
     "branch_placeholder": "Nadpisz branch",
+    "errors": {
+      "already_added": "{detail} jest już dodane.",
+      "clone_failed": "Nie udało się dodać repozytorium. {detail}",
+      "game_conflict": "Inne repozytorium już udostępnia tę grę: {detail}",
+      "invalid_manifest": "Repozytorium zawiera nieprawidłowy manifest. {detail}",
+      "invalid_url": "To nie jest prawidłowy adres URL repozytorium. Użyj https://github.com/owner/repository.",
+      "missing_manifest": "To nie jest repozytorium gier: brakuje pliku repository.json.",
+      "network": "Nie można połączyć się z serwerem. Sprawdź adres URL i połączenie z internetem.",
+      "no_games": "Repozytorium nie zawiera żadnych gier.",
+      "not_found": "Nie znaleziono repozytorium. Sprawdź adres URL i upewnij się, że repozytorium jest publiczne."
+    },
     "name_placeholder": "Nadpisz nazwę",
     "repo_placeholder": "Repozytorium GitHub (np. TwintailTeam/KeqingRepo)",
-    "title": "Repozytoria i manifesty"
+    "title": "Repozytoria i manifesty",
+    "url_description": "Dodaje do launchera gry z repozytorium manifestów. Dodawaj tylko zaufane repozytoria, ponieważ to one decydują, jakie pliki są pobierane i uruchamiane.",
+    "url_label": "Adres URL repozytorium"
   },
   "runners_page": {
     "cannot_remove_last": "Nie można usunąć ostatniego zainstalowanego Runnera",

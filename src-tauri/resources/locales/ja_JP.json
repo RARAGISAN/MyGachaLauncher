@@ -548,7 +548,8 @@
       "downloads": "ダウンロード",
       "files": "ファイルとパス",
       "general": "一般",
-      "linux": "Linux 設定"
+      "linux": "Linux 設定",
+      "sources": "ゲームソース"
     },
     "title": "ランチャー設定"
   },
@@ -595,11 +596,30 @@
   "repo_manager": {
     "add_button": "リポジトリを追加",
     "add_repo_title": "リポジトリを追加",
+    "added": "{repository} を追加しました：{games}",
+    "adding": "追加中...",
     "advanced_options": "詳細設定",
+    "auto_update": {
+      "label": "起動時にカスタムリポジトリを更新",
+      "description": "ランチャーの起動時に、追加したリポジトリの最新マニフェストを取得します。"
+    },
     "branch_placeholder": "ブランチを指定",
+    "errors": {
+      "already_added": "{detail} はすでに追加されています。",
+      "clone_failed": "リポジトリを追加できませんでした。{detail}",
+      "game_conflict": "このゲームは別のリポジトリですでに提供されています：{detail}",
+      "invalid_manifest": "リポジトリに無効なマニフェストが含まれています。{detail}",
+      "invalid_url": "リポジトリの URL が正しくありません。https://github.com/owner/repository の形式で入力してください。",
+      "missing_manifest": "ゲームリポジトリではありません。repository.json ファイルがありません。",
+      "network": "サーバーに接続できません。URL とインターネット接続を確認してください。",
+      "no_games": "リポジトリにゲームが登録されていません。",
+      "not_found": "リポジトリが見つかりません。URL と、リポジトリが公開されていることを確認してください。"
+    },
     "name_placeholder": "表示名を指定",
     "repo_placeholder": "GitHub リポジトリ（例：TwintailTeam/KeqingRepo）",
-    "title": "リポジトリとマニフェスト"
+    "title": "リポジトリとマニフェスト",
+    "url_description": "マニフェストリポジトリのゲームをランチャーに追加します。ダウンロードおよび実行されるファイルはリポジトリによって決まるため、信頼できるものだけを追加してください。",
+    "url_label": "リポジトリの URL"
   },
   "runners_page": {
     "cannot_remove_last": "最後の互換ツールは削除できません",
