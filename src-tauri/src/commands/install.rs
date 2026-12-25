@@ -2,7 +2,7 @@ use crate::utils::db_manager::{create_installation, delete_installation_by_id, g
 use crate::utils::game_launch_manager::launch;
 use crate::utils::repo_manager::get_manifest;
 use crate::utils::shortcuts::remove_desktop_shortcut;
-use crate::utils::{models::{AddInstallRsp, DownloadSizesRsp, ResumeStatesRsp, GameVersion, LauncherInstall}, apply_xxmi_tweaks, copy_dir_all, get_mi_path_from_game, show_dialog_with_callback, get_engine_log_from_game, extract_authkey_from_content, extract_pullurl_from_content};
+use crate::utils::{models::{AddInstallRsp, DownloadSizesRsp, ResumeStatesRsp, GameVersion, LauncherInstall}, apply_xxmi_tweaks, copy_dir_all, get_mi_path_from_game, game_exe_path, installer_game_dir, show_dialog_with_callback, get_engine_log_from_game, extract_authkey_from_content, extract_pullurl_from_content};
 use fischl::utils::is_process_running;
 use fischl::utils::prettify_bytes;
 use std::fs;
@@ -241,16 +241,21 @@ pub async fn remove_install<R: Runtime>(app: AppHandle<R>, id: String, wipe_pref
             let prefixdir = i.runner_prefix;
             let idp = Path::new(&installdir);
             let pdp = Path::new(&prefixdir);
-            let gexe = idp.join(gm.paths.exe_filename.clone());
+            let gexe = game_exe_path(&installdir, &prefixdir, &gm);
+            let uses_installer = !gm.paths.installer_filename.is_empty();
             let dlp = idp.join("downloading/");
             let dlpp = idp.join("patching/");
             let dlr = idp.join("repairing/");
 
-            if wipe_prefix {
+            // Games from an installer live inside the prefix, keeping the game means keeping the prefix
+            if wipe_prefix && !(uses_installer && keep_game_data) {
                 if pdp.exists() { fs::remove_dir_all(prefixdir.clone()).unwrap(); }
             }
             if !keep_game_data && !i.steam_imported {
-                if idp.exists() && gexe.exists() || dlp.exists() || dlpp.exists() || dlr.exists() {
+                if uses_installer {
+                    if let Some(gdir) = installer_game_dir(&prefixdir, &gm) { if gdir.exists() { if let Err(e) = fs::remove_dir_all(&gdir) { log::error!("Failed to remove {}: {e}", gdir.display()); } } }
+                }
+                if idp.exists() && (uses_installer && idp.join(&gm.paths.installer_filename).exists() || gexe.exists()) || dlp.exists() || dlpp.exists() || dlr.exists() {
                     let r = fs::remove_dir_all(installdir.clone());
                     match r {
                         Ok(_) => {},
@@ -821,10 +826,13 @@ pub fn check_game_running<R: Runtime>(app: AppHandle<R>, id: String) -> Option<S
             let gm = get_manifest(&app, manifest_info.filename);
             if let Some(manifest) = gm {
                 if is_process_running("winetricks") || is_process_running("winetr") { return Some("preparing".to_string()); }
-                let exe_name = manifest.paths.exe_filename.split('/').last().unwrap_or("");
-                let exe_stem = exe_name.split('.').next().unwrap_or(exe_name);
-                let exe_check = if exe_stem.len() > 15 { &exe_stem[..15] } else { exe_name };
-                if is_process_running(exe_check) { return Some("running".to_string()); }
+                for path in [&manifest.paths.exe_filename, &manifest.paths.installer_filename] {
+                    let exe_name = path.split('/').last().unwrap_or("");
+                    if exe_name.is_empty() { continue; }
+                    let exe_stem = exe_name.split('.').next().unwrap_or(exe_name);
+                    let exe_check = if exe_stem.len() > 15 { &exe_stem[..15] } else { exe_name };
+                    if is_process_running(exe_check) { return Some("running".to_string()); }
+                }
                 return Some("idle".to_string());
             }
         }
@@ -1168,7 +1176,7 @@ pub fn validate_path_exists<R: Runtime>(app: AppHandle<R>, manifest_id: String, 
     match mode.as_str() {
         "game" => {
             let m = manifest_id.clone() + ".json";
-            match get_manifest(&app, m.clone()) { Some(gm) => Path::new(&directory).join(&gm.paths.exe_filename).exists(), None => false }
+            match get_manifest(&app, m.clone()) { Some(gm) => gm.paths.installer_filename.is_empty() && Path::new(&directory).join(&gm.paths.exe_filename).exists(), None => false }
         }
         "runner" => {
             #[cfg(target_os = "linux")]

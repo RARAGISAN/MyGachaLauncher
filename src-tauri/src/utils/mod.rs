@@ -193,6 +193,21 @@ pub fn runner_from_runner_version<R: Runtime>(app: &AppHandle<R>, runner_version
     Some(rslt.to_string())
 }
 
+/// Where the game's executable is. Games with an installer end up on drive C: of the prefix, everything else in the install directory.
+pub fn game_exe_path(directory: &str, prefix: &str, gm: &crate::utils::models::GameManifest) -> std::path::PathBuf {
+    if gm.paths.installer_filename.is_empty() { Path::new(directory).join(&gm.paths.exe_filename) } else { Path::new(prefix).join("pfx").join("drive_c").join(&gm.paths.exe_filename) }
+}
+
+/// Top folder an installer made on drive C: of the prefix. None for other games, or if the manifest does not name a folder of its own there.
+pub fn installer_game_dir(prefix: &str, gm: &crate::utils::models::GameManifest) -> Option<std::path::PathBuf> {
+    if gm.paths.installer_filename.is_empty() || prefix.is_empty() { return None; }
+    let mut parts = Path::new(&gm.paths.exe_filename).components();
+    let (Some(std::path::Component::Normal(top)), Some(_)) = (parts.next(), parts.next()) else { return None; };
+    let shared = ["windows", "users", "programdata", "program files", "program files (x86)"];
+    if shared.contains(&top.to_str()?.to_ascii_lowercase().as_str()) { return None; }
+    Some(Path::new(prefix).join("pfx").join("drive_c").join(top))
+}
+
 pub fn get_mi_path_from_game(exe_name: String) -> Option<String> {
     if exe_name.is_empty() {
         None
@@ -1037,4 +1052,42 @@ pub struct Iter<'a, K, V> { inner: std::vec::IntoIter<(&'a K, &'a V)>, }
 impl<'a, K, V> Iterator for Iter<'a, K, V> {
     type Item = (&'a K, &'a V);
     fn next(&mut self) -> Option<Self::Item> { self.inner.next() }
+}
+
+#[cfg(test)]
+mod installer_tests {
+    use super::*;
+
+    fn manifest(installer: &str, exe: &str) -> models::GameManifest {
+        let runner = serde_json::json!({"enabled": false, "runner_version": ""});
+        serde_json::from_value(serde_json::json!({
+            "version": 1, "display_name": "Test Game", "biz": "test_global", "latest_version": "1.0.0", "game_versions": [], "telemetry_hosts": [],
+            "paths": {"audio_pkg_res_dir": "", "installer_filename": installer, "exe_filename": exe, "installation_dir": "", "screenshot_dir": "", "screenshot_dir_relative_to": ""},
+            "assets": {"game_icon": "", "game_background": ""},
+            "extra": {
+                "switches": {"fps_unlocker": false, "jadeite": false, "xxmi": false, "graphics_api": false},
+                "compat_overrides": {
+                    "install_to_prefix": false, "disable_protonfixes": false, "protonfixes_id": "", "protonfixes_store": "", "stub_wintrust": false, "block_first_req": false,
+                    "proton_compat_config": [], "override_runner": {"linux": runner, "macos": runner}, "min_runner_versions": [], "winetricks_verbs": []
+                },
+                "fps_unlock_options": [], "graphics_api_options": {"options": [], "default": ""},
+                "steam_import_config": {"enabled": false, "steam_appid_txt": "", "steam_api_dll": ""}, "preload": null
+            }
+        })).unwrap()
+    }
+
+    #[test]
+    fn installer_games_live_in_the_prefix() {
+        let gm = manifest("installer/setup.exe", "NIKKE/Launcher/nikke_launcher.exe");
+        assert_eq!(game_exe_path("/g", "/p", &gm), Path::new("/p/pfx/drive_c/NIKKE/Launcher/nikke_launcher.exe"));
+        assert_eq!(installer_game_dir("/p", &gm).unwrap(), Path::new("/p/pfx/drive_c/NIKKE"));
+        let gm = manifest("", "bin/game.exe");
+        assert_eq!(game_exe_path("/g", "/p", &gm), Path::new("/g/bin/game.exe"));
+        assert!(installer_game_dir("/p", &gm).is_none());
+    }
+
+    #[test]
+    fn uninstall_never_takes_shared_folders() {
+        for exe in ["Program Files/Game/game.exe", "windows/x.exe", "../x/game.exe", "/x/game.exe", "game.exe"] { assert!(installer_game_dir("/p", &manifest("setup.exe", exe)).is_none(), "{exe}"); }
+    }
 }

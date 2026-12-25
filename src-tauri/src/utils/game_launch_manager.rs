@@ -19,7 +19,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
     let Some(rm) = get_compatibility(&app, &runner_from_runner_version(app, install.runner_version.clone()).unwrap_or_default()) else { return Ok(false); };
     let is_proton = rm.display_name.to_ascii_lowercase().contains("proton") && (!rm.display_name.to_ascii_lowercase().contains("wine") || rm.display_name.to_ascii_lowercase().contains("wineland"));
     let mut compat_config = update_steam_compat_config(vec![]);
-    let cpo = gm.extra.compat_overrides.clone();
+    let mut cpo = gm.extra.compat_overrides.clone();
 
     let dirp = std::path::Path::new(install.directory.as_str());
     let dir = dirp.to_str().unwrap().to_string();
@@ -28,8 +28,10 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
     let runnerp = std::path::Path::new(gs.default_runner_path.as_str()).to_path_buf();
     let runnerpi = std::path::Path::new(install.runner_path.as_str()).to_path_buf();
     let runner = runnerpi.to_str().unwrap().to_string();
-    let game = gm.paths.exe_filename.clone();
-    let exe = gm.paths.exe_filename.clone().split('/').last().unwrap().to_string();
+    // Games that come as an installer: run it until the game shows up on drive C: of the prefix
+    let on_c_drive = !gm.paths.installer_filename.is_empty() && crate::utils::game_exe_path(&install.directory, &install.runner_prefix, &gm).exists();
+    let game = if gm.paths.installer_filename.is_empty() || on_c_drive { gm.paths.exe_filename.clone() } else { gm.paths.installer_filename.clone() };
+    let exe = game.split('/').last().unwrap().to_string();
     let toolid = get_steam_tool_appid(runnerpi.clone());
     let steamrtpp = runnerp.join("steamrt/").join(toolid.clone());
     let steamrt_path = steamrtpp.to_str().unwrap().to_string();
@@ -139,7 +141,11 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
     }
 
     let verb = if install.use_xxmi || install.use_fps_unlock { "run" } else { "waitforexitandrun" };
-    let drive = if cpo.proton_compat_config.contains(&"gamedrive".to_string()) { format!("s:\\{game}") } else { format!("z:\\{dir}/{game}") };
+    // NTE launcher installs the game next to itself and refuses long paths as well as folders directly in the root of a drive, so S: is the folder above the install
+    let nte_drive = if gm.biz == "nte_global" && is_proton { nte_game_drive(dirp) } else { None };
+    if nte_drive.is_some() && !cpo.proton_compat_config.contains(&"gamedrive".to_string()) { cpo.proton_compat_config.push("gamedrive".to_string()); }
+    let library = nte_drive.as_ref().map(|(library, _)| library.clone()).unwrap_or(dir.clone());
+    let drive = if on_c_drive { format!("c:\\{game}") } else if let Some((_, folder)) = &nte_drive { format!("s:\\{folder}/{game}") } else if cpo.proton_compat_config.contains(&"gamedrive".to_string()) { format!("s:\\{game}") } else { format!("z:\\{dir}/{game}") };
 
     let mut args = install.launch_args.clone();
     let xxmi_forced = install.use_xxmi && (gm.biz == "wuwa_global" || gm.biz == "endfield_global" || gm.biz == "nap_global");
@@ -185,7 +191,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
         cmd.env("STEAM_COMPAT_INSTALL_PATH", dir.clone());
         cmd.env("STEAM_COMPAT_CLIENT_INSTALL_PATH", "");
         cmd.env("STEAM_COMPAT_TOOL_PATHS", runner.clone());
-        cmd.env("STEAM_COMPAT_LIBRARY_PATHS", format!("{dir}:{prefix}/pfx"));
+        cmd.env("STEAM_COMPAT_LIBRARY_PATHS", format!("{library}:{prefix}/pfx"));
         cmd.env("STEAM_COMPAT_SHADER_PATH", prefix.clone() + "/shadercache");
         cmd.env("WINEDLLOVERRIDES", "lsteamclient=d;KRSDKExternal.exe=d");
         if cpo.stub_wintrust { cmd.env("STUB_WINTRUST", "1"); }
@@ -265,7 +271,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
         cmd.env("STEAM_COMPAT_INSTALL_PATH", dir.clone());
         cmd.env("STEAM_COMPAT_CLIENT_INSTALL_PATH", "");
         cmd.env("STEAM_COMPAT_TOOL_PATHS", runner.clone());
-        cmd.env("STEAM_COMPAT_LIBRARY_PATHS", format!("{dir}:{prefix}/pfx"));
+        cmd.env("STEAM_COMPAT_LIBRARY_PATHS", format!("{library}:{prefix}/pfx"));
         cmd.env("STEAM_COMPAT_SHADER_PATH", prefix.clone() + "/shadercache");
         cmd.env("WINEDLLOVERRIDES", "lsteamclient=d;KRSDKExternal.exe=d");
         if cpo.stub_wintrust { cmd.env("STUB_WINTRUST", "1"); }
@@ -791,4 +797,25 @@ fn start_playtime_tracker<R: Runtime>(app: &AppHandle<R>, install: LauncherInsta
             }
         }
     });
+}
+
+/// Splits the install directory into the folder that becomes drive S: and the name of the install folder in it. None if there is no folder above it.
+#[cfg(target_os = "linux")]
+fn nte_game_drive(dir: &std::path::Path) -> Option<(String, String)> {
+    let library = dir.parent()?.to_str()?;
+    if library.is_empty() || library == "/" { return None; }
+    Some((library.to_string(), dir.file_name()?.to_str()?.to_string()))
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nte_drive_is_the_folder_above_the_install() {
+        let split = |p: &str| nte_game_drive(std::path::Path::new(p));
+        assert_eq!(split("/home/u/games/nte_global/0193"), Some(("/home/u/games/nte_global".to_string(), "0193".to_string())));
+        assert_eq!(split("/run/media/u/WD 4TB/NTE/"), Some(("/run/media/u/WD 4TB".to_string(), "NTE".to_string())));
+        assert_eq!(split("/NTE"), None);
+    }
 }

@@ -63,6 +63,7 @@ interface PageViewContainerProps {
     games: GridGame[];
     ratings: GameRatings;
     tipsGame: string;
+    tipsReturnPage: PAGES;
     onSelectGame: (biz: string) => void;
     onOpenTips: (biz: string) => void;
     onInstallChanged: (installId: string) => void;
@@ -93,6 +94,7 @@ export default function PageViewContainer({
     games,
     ratings,
     tipsGame,
+    tipsReturnPage,
     onSelectGame,
     onOpenTips,
     onInstallChanged,
@@ -173,6 +175,7 @@ export default function PageViewContainer({
                 {currentPage === PAGES.PROTON_TIPS && (
                     <ProtonTipsPage
                         setCurrentPage={setCurrentPage}
+                        returnPage={tipsReturnPage}
                         biz={tipsGame}
                         onSelectBiz={onOpenTips}
                         games={games}

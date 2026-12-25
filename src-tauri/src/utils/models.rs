@@ -176,6 +176,9 @@ pub struct GameVersion {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct GamePaths {
     pub audio_pkg_res_dir: String,
+    /// Publisher's installer inside the install directory. When set the game lives on drive C: of the prefix and exe_filename is relative to it
+    #[serde(default)]
+    pub installer_filename: String,
     pub exe_filename: String,
     pub installation_dir: String,
     pub screenshot_dir: String,
