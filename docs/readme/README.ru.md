@@ -40,7 +40,7 @@ MyGachaLauncher собирает ваши гача-игры в одном мес
 <table>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/home.webp" alt="Страница игры"><br><br>Страница игры</td>
-    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Советы по Proton с конструктором команд, который ещё тестируется"><br><br>Советы по Proton с конструктором команд, который ещё тестируется</td>
+    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Советы по Proton с конструктором команд"><br><br>Советы по Proton с конструктором команд</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/runners.webp" alt="Менеджер раннеров"><br><br>Менеджер раннеров</td>
@@ -61,16 +61,17 @@ MyGachaLauncher собирает ваши гача-игры в одном мес
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 Это глобальные версии. Большинство описаний игр взято из списка TwintailTeam, и MyGachaLauncher не перепроверял каждую игру.
 
-**В работе, играть пока нельзя**
+**Добавлено в MyGachaLauncher**
 
-- **Neverness to Everness**: скачивается и открывается с DW-Proton, но при первой проверке вылетела во время загрузки.
-- **GODDESS OF VICTORY: NIKKE**: поддержка проходит проверку в [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) и ещё не тестировалась в самой игре.
+- **Neverness to Everness**: работает в Linux с DW-Proton, который лаунчер выбирает сам. Пока это подтверждено на одном компьютере.
+- **GODDESS OF VICTORY: NIKKE**: устанавливается через официальный установщик игры, только в Linux. В самой игре ещё не проверялось.
 
 > [!WARNING]
 > Большинство этих игр официально не поддерживает Linux, а их античит может измениться в любой момент. После обновления игра может перестать работать, и нельзя исключить блокировку аккаунта. Моды и разблокировка FPS повышают этот риск в любой системе. Используйте на свой страх и риск, а сначала лучше попробуйте с дополнительным аккаунтом.

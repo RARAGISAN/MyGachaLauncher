@@ -38,7 +38,7 @@ MyGachaLauncher puts your gacha games in one place. It downloads and updates the
 <table>
   <tr>
     <td width="50%" align="center"><img src="docs/images/home.webp" alt="Game page"><br><br>Game page</td>
-    <td width="50%" align="center"><img src="docs/images/proton-tips.webp" alt="Proton tips, with the launch command builder that is still in testing"><br><br>Proton tips, with the launch command builder that is still in testing</td>
+    <td width="50%" align="center"><img src="docs/images/proton-tips.webp" alt="Proton tips, with the launch command builder"><br><br>Proton tips, with the launch command builder</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="docs/images/runners.webp" alt="Runner manager"><br><br>Runner manager</td>
@@ -59,16 +59,17 @@ MyGachaLauncher puts your gacha games in one place. It downloads and updates the
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 These are the global versions. Most game definitions come from the TwintailTeam's list, and MyGachaLauncher has not retested every game.
 
-**In progress, not playable yet**
+**Added by MyGachaLauncher**
 
-- **Neverness to Everness**: downloads and opens with DW-Proton, but crashed while loading in our first test.
-- **GODDESS OF VICTORY: NIKKE**: support is in review in [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) and has not been tested in play.
+- **Neverness to Everness**: runs on Linux with DW-Proton, which the launcher selects for you. So far it has been confirmed on one computer.
+- **GODDESS OF VICTORY: NIKKE**: installs through the game's official installer, on Linux only. It has not been tested in play yet.
 
 > [!WARNING]
 > Most of these games do not officially support Linux, and their anti-cheat can change at any time. A game may stop working after an update, and an account ban can't be ruled out. Mods and FPS unlockers add to that risk on any system. Use them at your own risk, and preferably try a secondary account first.

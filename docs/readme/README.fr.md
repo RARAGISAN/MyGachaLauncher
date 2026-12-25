@@ -40,7 +40,7 @@ MyGachaLauncher rassemble vos jeux gacha au même endroit. Il les télécharge e
 <table>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/home.webp" alt="Page du jeu"><br><br>Page du jeu</td>
-    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Conseils Proton, avec le générateur de commandes encore en test"><br><br>Conseils Proton, avec le générateur de commandes encore en test</td>
+    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Conseils Proton, avec le générateur de commandes"><br><br>Conseils Proton, avec le générateur de commandes</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/runners.webp" alt="Gestionnaire de runners"><br><br>Gestionnaire de runners</td>
@@ -61,16 +61,17 @@ MyGachaLauncher rassemble vos jeux gacha au même endroit. Il les télécharge e
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 Il s'agit des versions mondiales. La plupart des définitions de jeux viennent de la liste de la TwintailTeam, et MyGachaLauncher n'a pas retesté tous les jeux.
 
-**En cours, pas encore jouables**
+**Ajoutés par MyGachaLauncher**
 
-- **Neverness to Everness**: se télécharge et s'ouvre avec DW-Proton, mais a planté pendant le chargement lors de notre premier test.
-- **GODDESS OF VICTORY: NIKKE**: la prise en charge est en cours de relecture dans [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) et n'a pas été testée en jeu.
+- **Neverness to Everness**: fonctionne sous Linux avec DW-Proton, que le launcher choisit pour vous. Pour l'instant, cela a été confirmé sur un seul ordinateur.
+- **GODDESS OF VICTORY: NIKKE**: s'installe avec l'installateur officiel du jeu, sous Linux uniquement. Il n'a pas encore été testé en jeu.
 
 > [!WARNING]
 > La plupart de ces jeux ne prennent pas officiellement en charge Linux, et leur anti-triche peut changer à tout moment. Un jeu peut cesser de fonctionner après une mise à jour, et un bannissement du compte n'est pas exclu. Les mods et le déblocage des FPS augmentent ce risque sur tous les systèmes. Utilisez-les à vos risques et périls, et essayez de préférence d'abord avec un compte secondaire.

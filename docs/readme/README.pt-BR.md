@@ -40,7 +40,7 @@ O MyGachaLauncher reúne seus jogos gacha em um só lugar. Ele baixa e atualiza 
 <table>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/home.webp" alt="Página do jogo"><br><br>Página do jogo</td>
-    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Dicas de Proton, com o gerador de comandos que ainda está em testes"><br><br>Dicas de Proton, com o gerador de comandos que ainda está em testes</td>
+    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Dicas de Proton, com o gerador de comandos"><br><br>Dicas de Proton, com o gerador de comandos</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/runners.webp" alt="Gerenciador de runners"><br><br>Gerenciador de runners</td>
@@ -61,16 +61,17 @@ O MyGachaLauncher reúne seus jogos gacha em um só lugar. Ele baixa e atualiza 
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 Estas são as versões globais. A maioria das definições de jogos vem da lista do TwintailTeam, e o MyGachaLauncher não testou todos os jogos novamente.
 
-**Em andamento, ainda não jogáveis**
+**Adicionados pelo MyGachaLauncher**
 
-- **Neverness to Everness**: baixa e abre com o DW-Proton, mas fechou sozinho durante o carregamento no nosso primeiro teste.
-- **GODDESS OF VICTORY: NIKKE**: o suporte está em revisão no [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) e ainda não foi testado jogando.
+- **Neverness to Everness**: roda no Linux com o DW-Proton, que o launcher escolhe para você. Por enquanto, foi confirmado em um computador.
+- **GODDESS OF VICTORY: NIKKE**: é instalado pelo instalador oficial do jogo, só no Linux. Ainda não foi testado jogando.
 
 > [!WARNING]
 > A maioria destes jogos não tem suporte oficial ao Linux, e o anti-cheat deles pode mudar a qualquer momento. Um jogo pode parar de funcionar depois de uma atualização, e não dá para descartar o banimento da conta. Mods e desbloqueio de FPS aumentam esse risco em qualquer sistema. Use por sua conta e risco e, de preferência, teste primeiro com uma conta secundária.
