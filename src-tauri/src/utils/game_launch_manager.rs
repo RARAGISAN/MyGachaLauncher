@@ -4,6 +4,8 @@ use std::process::{Command, Stdio};
 use tauri::{AppHandle, Runtime, Emitter, Error};
 use crate::utils::db_manager::{update_install_last_played_by_id,update_install_total_playtime_by_id};
 use crate::utils::discord_rpc;
+#[cfg(target_os = "linux")]
+use crate::utils::leftovers;
 use fischl::utils::is_process_running;
 
 #[cfg(target_os = "linux")]
@@ -96,6 +98,15 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
         };
     }
 
+    // Proton first waits for whatever still runs in the prefix, without a sign of it. After a crash that wait can last forever
+    let waits_for_prefix = is_proton && !install.use_xxmi && !install.use_fps_unlock && (install.launch_command.is_empty() || install.launch_command.contains("%command%"));
+    if waits_for_prefix && !leftovers::wait_until_closed(&prefix, std::time::Duration::from_secs(8)) {
+        log::info!("Attempted to launch {} while processes from its last run are still open: {}", install.name, leftovers::describe(&prefix));
+        if let Some(window) = app.get_window("main") { let _ = window.show(); }
+        leftovers::ask_to_close(app, &install.id, &install.name);
+        return Ok(false);
+    }
+
     let pre_launch = install.pre_launch_command.clone();
     let wine64 = if rm.paths.wine64.is_empty() { rm.paths.wine32.clone() } else { rm.paths.wine64.clone() };
     let can_game_launch: Option<std::thread::JoinHandle<bool>> = if !prefixp.join("pfx").join("drive_c").exists() && !cpo.winetricks_verbs.is_empty() { Some(run_winetricks(app, install.clone(), steamrt.clone(), reaper.clone(), appid, runner.clone(), wine64.clone(), prefix.clone(), dir.clone(), cpo.winetricks_verbs.clone())) } else { None };
@@ -177,6 +188,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: Game
     };
 
     let final_cmd = if gamescope_ok { format!("gamescope {} -- {default_command}", install.gamescope_args) } else { default_command.clone() };
+    if gm.biz == "nte_global" && is_proton { leftovers::close_nte_launcher_after_game(&dir, &prefix); }
     let rslt = if install.launch_command.is_empty() {
         let mut cmd = Command::new("bash");
         cmd.arg("-c");

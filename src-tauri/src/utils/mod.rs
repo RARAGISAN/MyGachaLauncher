@@ -26,6 +26,8 @@ use crate::downloading::{QueueJobPayload, RunnerDownloadPayload, queue::QueueJob
 pub mod args;
 pub mod db_manager;
 pub mod game_launch_manager;
+#[cfg(target_os = "linux")]
+pub mod leftovers;
 mod git_helpers;
 #[cfg(target_os = "linux")]
 pub mod gpu;
@@ -124,6 +126,8 @@ pub fn register_listeners<R: Runtime>(app: &AppHandle<R>) {
                     let _ = empty_dir(&steamrtpp);
                 }
                 "dialog_steamrt_repair" => { h3.request_restart(); }
+                #[cfg(target_os = "linux")]
+                id if id.starts_with(leftovers::DIALOG_ID) => leftovers::on_response(&h3, &id[leftovers::DIALOG_ID.len()..], response.button_index),
                 "dialog_runner_dl_fail" => { /* Empties the directory in its handler not here */ }
                 "dialog_extra_dl_fail" => { /* Handled in respective failure blocks */}
                 _ => {}
