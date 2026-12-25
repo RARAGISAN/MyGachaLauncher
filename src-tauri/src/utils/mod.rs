@@ -202,14 +202,16 @@ pub fn game_exe_path(directory: &str, prefix: &str, gm: &crate::utils::models::G
     if gm.paths.installer_filename.is_empty() { Path::new(directory).join(&gm.paths.exe_filename) } else { Path::new(prefix).join("pfx").join("drive_c").join(&gm.paths.exe_filename) }
 }
 
-/// Top folder an installer made on drive C: of the prefix. None for other games, or if the manifest does not name a folder of its own there.
+/// Folder an installer made on drive C: of the prefix, either at the top or right inside Program Files. None for other games, or if the manifest does not name a folder of its own there.
 pub fn installer_game_dir(prefix: &str, gm: &crate::utils::models::GameManifest) -> Option<std::path::PathBuf> {
     if gm.paths.installer_filename.is_empty() || prefix.is_empty() { return None; }
-    let mut parts = Path::new(&gm.paths.exe_filename).components();
-    let (Some(std::path::Component::Normal(top)), Some(_)) = (parts.next(), parts.next()) else { return None; };
-    let shared = ["windows", "users", "programdata", "program files", "program files (x86)"];
-    if shared.contains(&top.to_str()?.to_ascii_lowercase().as_str()) { return None; }
-    Some(Path::new(prefix).join("pfx").join("drive_c").join(top))
+    let parts = Path::new(&gm.paths.exe_filename).components().map(|c| match c { std::path::Component::Normal(n) => n.to_str(), _ => None }).collect::<Option<Vec<_>>>()?;
+    let depth = if ["program files", "program files (x86)"].contains(&parts.first()?.to_ascii_lowercase().as_str()) { 2 } else { 1 };
+    // Last part is the executable itself, never a folder
+    if parts.len() <= depth { return None; }
+    let shared = ["windows", "users", "programdata", "common files", "internet explorer", "windows media player", "windows nt"];
+    if shared.contains(&parts[depth - 1].to_ascii_lowercase().as_str()) { return None; }
+    Some(parts[..depth].iter().fold(Path::new(prefix).join("pfx").join("drive_c"), |dir, part| dir.join(part)))
 }
 
 pub fn get_mi_path_from_game(exe_name: String) -> Option<String> {
@@ -1085,6 +1087,8 @@ mod installer_tests {
         let gm = manifest("installer/setup.exe", "NIKKE/Launcher/nikke_launcher.exe");
         assert_eq!(game_exe_path("/g", "/p", &gm), Path::new("/p/pfx/drive_c/NIKKE/Launcher/nikke_launcher.exe"));
         assert_eq!(installer_game_dir("/p", &gm).unwrap(), Path::new("/p/pfx/drive_c/NIKKE"));
+        let gm = manifest("installer/setup.exe", "Program Files/Game/launcher.exe");
+        assert_eq!(installer_game_dir("/p", &gm).unwrap(), Path::new("/p/pfx/drive_c/Program Files/Game"));
         let gm = manifest("", "bin/game.exe");
         assert_eq!(game_exe_path("/g", "/p", &gm), Path::new("/g/bin/game.exe"));
         assert!(installer_game_dir("/p", &gm).is_none());
@@ -1092,6 +1096,6 @@ mod installer_tests {
 
     #[test]
     fn uninstall_never_takes_shared_folders() {
-        for exe in ["Program Files/Game/game.exe", "windows/x.exe", "../x/game.exe", "/x/game.exe", "game.exe"] { assert!(installer_game_dir("/p", &manifest("setup.exe", exe)).is_none(), "{exe}"); }
+        for exe in ["Program Files/game.exe", "Program Files (x86)/Common Files/game.exe", "Program Files/../x/game.exe", "windows/x.exe", "../x/game.exe", "/x/game.exe", "game.exe"] { assert!(installer_game_dir("/p", &manifest("setup.exe", exe)).is_none(), "{exe}"); }
     }
 }
