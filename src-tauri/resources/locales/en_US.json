@@ -18,6 +18,8 @@
   },
   "dialogs": {
     "buttons": {
+      "cancel": "Cancel",
+      "close_and_play": "Close and Play",
       "i_understand": "I Understand",
       "ok": "OK",
       "restart_now": "Restart Now"
@@ -55,6 +57,8 @@
     "launch_cmd_critical": "Failed to execute launch command! Something serious is wrong.",
     "launch_cmd_failed": "Failed to execute launch command! Please try again or check game settings.",
     "launch_cmd_incorrect": "Failed to execute launch command! Please try again or check the command correctness.",
+    "launch_leftovers": "Something from the last time you ran {install_name} is still open, so it can not start.\nClose it and start the game? If the game is still open, progress that was not saved is lost.",
+    "launch_leftovers_failed": "Could not close what is still open from {install_name}. Please restart your computer and try again.",
     "launch_run_cmd_failed": "Failed to run launch command! Please try again or check game settings.",
     "launch_run_cmd_incorrect": "Failed to run launch command! Please try again or check the command correctness.",
     "launch_runner_unsupported": "Launching {install_name} with {runner_version} could lead to various unexpected behaviors.\nPlease download one of the supported minimum runner versions or higher!\nGame will not start until this requirement is satisfied!\nSupported minimum runner version(s): {min_runner_versions}",
