@@ -15,6 +15,8 @@ export interface Suggestion {
     reports: number;
     same_series: number;
     same_vendor: number;
+    /** Part of the launch command generated for this computer */
+    recommended: boolean;
 }
 
 export interface ProtonSuggestion {

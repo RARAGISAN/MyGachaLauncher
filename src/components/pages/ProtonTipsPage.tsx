@@ -4,21 +4,17 @@ import { Check, ExternalLink, Lightbulb } from "lucide-react";
 import { PAGES } from "./PAGES";
 import PageHeader from "../common/PageHeader";
 import ProtonBadge from "../common/ProtonBadge";
+import LaunchCommandBuilder from "../common/LaunchCommandBuilder";
 import { translate } from "../../utils/i18n";
-import { addArg, addEnv, hasArg, hasEnv, removeArg, removeEnv } from "../../utils/launchOptions";
-import type { GameRatings, ProtonTips, Suggestion } from "../../types/protondb";
+import type { LaunchOptions } from "../../utils/launchCommand";
+import type { GameRatings, ProtonTips } from "../../types/protondb";
 import type { GridGame } from "./GamesPage";
 
-export interface TipsInstall {
+export interface TipsInstall extends LaunchOptions {
     id: string;
     manifest_id: string;
     name: string;
     runner_version: string;
-    env_vars: string;
-    launch_args: string;
-    use_gamemode: boolean;
-    use_mangohud: boolean;
-    use_gamescope: boolean;
 }
 
 interface ProtonTipsPageProps {
@@ -44,18 +40,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
             <h2 className="text-lg font-semibold text-white mb-3">{title}</h2>
             {children}
         </section>
-    );
-}
-
-function ApplyButton({ active, disabled, onClick }: { active: boolean; disabled: boolean; onClick: () => void }) {
-    return (
-        <button
-            onClick={onClick}
-            disabled={disabled}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${active ? "border-white/10 text-white/70 hover:text-white hover:bg-white/5" : "bg-purple-500/20 hover:bg-purple-500/30 border-purple-500/30 text-purple-200"}`}
-        >
-            {translate(active ? "proton_tips.remove" : "proton_tips.apply")}
-        </button>
     );
 }
 
@@ -101,22 +85,6 @@ export default function ProtonTipsPage({ setCurrentPage, returnPage, biz, onSele
     const gpu = tips?.hardware.gpus[0];
     const appid = tips?.appid;
 
-    const renderOption = (s: Suggestion, description: string, active: boolean, toggle: () => void, label = s.value) => (
-        <div key={s.value} className="flex items-center gap-4 px-4 py-3 rounded-lg bg-zinc-900/80 border border-white/5">
-            <div className="min-w-0 flex-1">
-                <code className="block text-sm text-purple-200 break-all select-text">{label}</code>
-                <p className="text-sm text-white/70 mt-1">{description}</p>
-                <p className="text-xs text-white/50 mt-1">
-                    {translate("proton_tips.used_by", { count: String(s.reports) })}
-                    {s.same_series > 0 && `, ${translate("proton_tips.used_by_series", { count: String(s.same_series) })}`}
-                </p>
-            </div>
-            {install && <ApplyButton active={active} disabled={saving} onClick={toggle} />}
-        </div>
-    );
-
-    const toolNames: Record<string, string> = { gamemode: "GameMode", mangohud: "MangoHud", gamescope: "Gamescope" };
-
     return (
         <div className="flex-1 flex flex-col h-full overflow-hidden animate-fadeIn">
             <PageHeader icon={Lightbulb} title={translate("proton_tips.title")} subtitle={game?.display_name} onBack={() => setCurrentPage(returnPage)}>
@@ -157,6 +125,17 @@ export default function ProtonTipsPage({ setCurrentPage, returnPage, biz, onSele
                             <p className="text-xs text-white/50 mt-2">{translate("proton_tips.hardware_private")}</p>
                         </Section>
 
+                        {!install && <p className="text-sm text-amber-200">{translate("proton_tips.install_first")}</p>}
+                        {gameInstalls.length > 1 && (
+                            <label className="flex items-center gap-3 text-sm text-white/70">
+                                {translate("proton_tips.apply_to")}
+                                <select value={install?.id} onChange={e => setInstallId(e.target.value)} className={SELECT_CLASS}>
+                                    {gameInstalls.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
+                                </select>
+                            </label>
+                        )}
+                        {saveFailed && <p role="alert" className="text-sm text-red-300">{translate("proton_tips.apply_failed")}</p>}
+
                         {rec.total === 0 ? (
                             <Section title={translate("proton_tips.no_reports_title")}>
                                 <p className="text-sm text-white/70">{translate(appid ? "proton_tips.no_reports_yet" : "proton_tips.no_reports_not_on_steam")}</p>
@@ -169,17 +148,6 @@ export default function ProtonTipsPage({ setCurrentPage, returnPage, biz, onSele
                                         ? translate("proton_tips.summary_series", { series: gpu?.series ?? "", working: String(rec.same_series_working), total: String(rec.same_series) })
                                         : translate(gpu ? "proton_tips.summary_no_series" : "proton_tips.summary_no_gpu")}
                                 </p>
-
-                                {!install && <p className="text-sm text-amber-200">{translate("proton_tips.install_first")}</p>}
-                                {gameInstalls.length > 1 && (
-                                    <label className="flex items-center gap-3 text-sm text-white/70">
-                                        {translate("proton_tips.apply_to")}
-                                        <select value={install?.id} onChange={e => setInstallId(e.target.value)} className={SELECT_CLASS}>
-                                            {gameInstalls.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
-                                        </select>
-                                    </label>
-                                )}
-                                {saveFailed && <p role="alert" className="text-sm text-red-300">{translate("proton_tips.apply_failed")}</p>}
 
                                 <Section title={translate("proton_tips.proton_title")}>
                                     {tips.required_runner && <p className="text-sm text-amber-200 mb-3">{translate("proton_tips.proton_required", { runner: tips.required_runner })}</p>}
@@ -216,32 +184,13 @@ export default function ProtonTipsPage({ setCurrentPage, returnPage, biz, onSele
                                         ))}
                                     </div>
                                 </Section>
-
-                                <Section title={translate("proton_tips.commands_title")}>
-                                    {rec.env.length + rec.args.length + rec.tools.length === 0 ? (
-                                        <p className="text-sm text-white/70">{translate("proton_tips.commands_none")}</p>
-                                    ) : (
-                                        <>
-                                            <p className="text-sm text-white/70 mb-3">{translate("proton_tips.commands_hint")}</p>
-                                            <div className="flex flex-col gap-2">
-                                                {rec.env.map(s => {
-                                                    const active = !!install && hasEnv(install.env_vars, s.value);
-                                                    return renderOption(s, translate(`proton_tips.desc_${s.value.split("=")[0]}`), active, () => save("update_install_env_vars", { envVars: (active ? removeEnv : addEnv)(install!.env_vars, s.value) }));
-                                                })}
-                                                {rec.args.map(s => {
-                                                    const active = !!install && hasArg(install.launch_args, s.value);
-                                                    return renderOption(s, translate(`proton_tips.desc_${s.value}`), active, () => save("update_install_launch_args", { args: (active ? removeArg : addArg)(install!.launch_args, s.value) }));
-                                                })}
-                                                {rec.tools.map(s => {
-                                                    const active = !!install?.[`use_${s.value}` as "use_gamemode" | "use_mangohud" | "use_gamescope"];
-                                                    return renderOption(s, translate(`proton_tips.tool_${s.value}`), active, () => save(`update_install_use_${s.value}`, { enabled: !active }), toolNames[s.value]);
-                                                })}
-                                            </div>
-                                        </>
-                                    )}
-                                </Section>
                             </>
                         )}
+
+                        <Section title={translate("proton_tips.commands_title")}>
+                            <LaunchCommandBuilder key={install?.id} install={install ?? null} recommendations={rec} onSaved={onInstallChanged} />
+                        </Section>
+
                         {rec.total > 0 && (
                             <p className="text-xs text-white/50">
                                 {translate("proton_tips.attribution", { date: new Date(tips.data_from * 1000).toLocaleDateString((appLang || "en_US").replace(/_/g, "-")) })}
