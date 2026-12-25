@@ -30,6 +30,7 @@ pub fn init<R: Runtime>(app: &AppHandle<R>, install: LauncherInstall, gm: GameMa
         "arknights_global" => "arknights_icon",
         "nikke_global" => "nikke_icon",
         "nte_global" => "nte_icon",
+        "silverpalace_global" => "silverpalace_icon",
         &_ => "tl_512"
     };
     let start = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
