@@ -40,7 +40,7 @@ MyGachaLauncher は、ガチャゲームをひとつの場所にまとめるラ�
 <table>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/home.webp" alt="ゲームページ"><br><br>ゲームページ</td>
-    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Proton のヒント（起動コマンド作成機能はテスト中）"><br><br>Proton のヒント（起動コマンド作成機能はテスト中）</td>
+    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Proton のヒントと起動コマンド作成機能"><br><br>Proton のヒントと起動コマンド作成機能</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/runners.webp" alt="ランナー管理"><br><br>ランナー管理</td>
@@ -61,16 +61,17 @@ MyGachaLauncher は、ガチャゲームをひとつの場所にまとめるラ�
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 いずれもグローバル版です。ゲーム定義の多くは TwintailTeam のリストに由来し、MyGachaLauncher ですべてのゲームを再検証したわけではありません。
 
-**対応作業中（まだプレイできません）**
+**MyGachaLauncher で追加したゲーム**
 
-- **Neverness to Everness**: DW-Proton でダウンロードと起動はできますが、最初のテストでは読み込み中にクラッシュしました。
-- **GODDESS OF VICTORY: NIKKE**: 対応は [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) でレビュー中で、実際のプレイはまだ確認していません。
+- **Neverness to Everness**: Linux では DW-Proton で動作します。DW-Proton はランチャーが自動で選択します。現時点で動作を確認したのは 1 台の PC のみです。
+- **GODDESS OF VICTORY: NIKKE**: ゲームの公式インストーラーを使ってインストールします（Linux のみ）。実際のプレイはまだ確認していません。
 
 > [!WARNING]
 > これらのゲームの多くは Linux を公式にサポートしておらず、アンチチートはいつでも変更される可能性があります。アップデート後に動かなくなることや、アカウントが停止される可能性も否定できません。Mod と FPS 制限解除は、どの OS でもそのリスクを高めます。自己責任で使用し、できれば先にサブアカウントで試してください。

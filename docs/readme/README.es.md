@@ -40,7 +40,7 @@ MyGachaLauncher reúne tus juegos gacha en un solo lugar. Los descarga y los act
 <table>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/home.webp" alt="Página del juego"><br><br>Página del juego</td>
-    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Consejos de Proton, con el generador de comandos que aún está en pruebas"><br><br>Consejos de Proton, con el generador de comandos que aún está en pruebas</td>
+    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Consejos de Proton, con el generador de comandos"><br><br>Consejos de Proton, con el generador de comandos</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/runners.webp" alt="Gestor de runners"><br><br>Gestor de runners</td>
@@ -61,16 +61,17 @@ MyGachaLauncher reúne tus juegos gacha en un solo lugar. Los descarga y los act
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 Son las versiones globales. La mayoría de las definiciones de juegos provienen de la lista de TwintailTeam, y MyGachaLauncher no ha vuelto a probar todos los juegos.
 
-**En desarrollo, todavía no se pueden jugar**
+**Añadidos por MyGachaLauncher**
 
-- **Neverness to Everness**: se descarga y se abre con DW-Proton, pero se cerró durante la carga en nuestra primera prueba.
-- **GODDESS OF VICTORY: NIKKE**: la compatibilidad está en revisión en [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) y aún no se ha probado jugando.
+- **Neverness to Everness**: funciona en Linux con DW-Proton, que el launcher elige por ti. Por ahora se ha confirmado en un solo equipo.
+- **GODDESS OF VICTORY: NIKKE**: se instala con el instalador oficial del juego, solo en Linux. Aún no se ha probado jugando.
 
 > [!WARNING]
 > La mayoría de estos juegos no son oficialmente compatibles con Linux, y su sistema antitrampas puede cambiar en cualquier momento. Un juego puede dejar de funcionar tras una actualización, y no se puede descartar un baneo de la cuenta. Los mods y el desbloqueo de FPS aumentan ese riesgo en cualquier sistema. Úsalo bajo tu responsabilidad y, a ser posible, prueba primero con una cuenta secundaria.

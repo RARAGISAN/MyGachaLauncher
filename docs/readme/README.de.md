@@ -40,7 +40,7 @@ MyGachaLauncher bringt deine Gacha-Spiele an einem Ort zusammen. Er lädt sie he
 <table>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/home.webp" alt="Spielseite"><br><br>Spielseite</td>
-    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Proton-Tipps mit dem Befehlsgenerator, der noch getestet wird"><br><br>Proton-Tipps mit dem Befehlsgenerator, der noch getestet wird</td>
+    <td width="50%" align="center"><img src="../../docs/images/proton-tips.webp" alt="Proton-Tipps mit dem Befehlsgenerator"><br><br>Proton-Tipps mit dem Befehlsgenerator</td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="../../docs/images/runners.webp" alt="Runner-Verwaltung"><br><br>Runner-Verwaltung</td>
@@ -61,16 +61,17 @@ MyGachaLauncher bringt deine Gacha-Spiele an einem Ort zusammen. Er lädt sie he
 | Arknights | – | – |
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
+| Neverness to Everness | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
 
 Dies sind die globalen Versionen. Die meisten Spieldefinitionen stammen aus der Liste des TwintailTeams, und MyGachaLauncher hat nicht jedes Spiel erneut getestet.
 
-**In Arbeit, noch nicht spielbar**
+**Von MyGachaLauncher hinzugefügt**
 
-- **Neverness to Everness**: lässt sich herunterladen und startet mit DW-Proton, ist in unserem ersten Test aber beim Laden abgestürzt.
-- **GODDESS OF VICTORY: NIKKE**: Die Unterstützung wird in [#12](https://github.com/RARAGISAN/MyGachaLauncher/pull/12) geprüft und wurde noch nicht im Spiel getestet.
+- **Neverness to Everness**: läuft unter Linux mit DW-Proton, das der Launcher für dich auswählt. Bestätigt ist das bisher auf einem Computer.
+- **GODDESS OF VICTORY: NIKKE**: wird über das offizielle Installationsprogramm des Spiels installiert, nur unter Linux. Im Spiel wurde es noch nicht getestet.
 
 > [!WARNING]
 > Die meisten dieser Spiele unterstützen Linux nicht offiziell, und ihr Anti-Cheat kann sich jederzeit ändern. Ein Spiel kann nach einem Update nicht mehr funktionieren, und eine Kontosperre lässt sich nicht ausschließen. Mods und FPS-Unlocker erhöhen dieses Risiko auf jedem System. Die Nutzung erfolgt auf eigene Gefahr, am besten zuerst mit einem Zweitkonto.
