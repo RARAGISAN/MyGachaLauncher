@@ -6,6 +6,7 @@ import GameCover from "../common/GameCover";
 import ProtonBadge from "../common/ProtonBadge";
 import { translate } from "../../utils/i18n";
 import { isLinux } from "../../utils/imagePreloader";
+import { getNewGames } from "../../utils/newGames";
 import type { GameRatings } from "../../types/protondb";
 
 export interface GridGame {
@@ -32,6 +33,7 @@ export default function GamesPage({ setCurrentPage, games, installs, ratings, on
     const [query, setQuery] = useState("");
 
     const installed = useMemo(() => new Set(installs.map(i => i.manifest_id)), [installs]);
+    const newGames = useMemo(() => getNewGames(games.map(g => g.biz)), [games]);
     // Installed games stay listed even when their manifest is disabled
     const listed = games.filter(g => g.manifest_enabled || installed.has(g.manifest_id));
     const visible = listed.filter(g => (!onlyInstalled || installed.has(g.manifest_id)) && g.display_name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -83,6 +85,11 @@ export default function GamesPage({ setCurrentPage, games, installs, ratings, on
                                     >
                                         <GameCover biz={game.biz} name={game.display_name} cover={game.assets.game_cover} background={game.assets.game_background} icon={game.assets.game_icon} />
                                         {isLinux && <span className="absolute top-2 left-2 drop-shadow-md"><ProtonBadge rating={ratings[game.biz]} /></span>}
+                                        {newGames.has(game.biz) && (
+                                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-yellow-400 text-zinc-900 text-xs font-bold uppercase shadow-md shadow-black/40 animate-new-badge">
+                                                {translate("games_page.new_badge")}
+                                            </span>
+                                        )}
                                     </button>
                                     <div className="flex items-center gap-2 mt-2">
                                         <div className="min-w-0 flex-1">

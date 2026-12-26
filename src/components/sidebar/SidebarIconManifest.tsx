@@ -12,6 +12,7 @@ import {
     useInteractions
 } from "@floating-ui/react";
 import { POPUPS } from "../popups/POPUPS.ts";
+import { markGameSeen } from "../../utils/newGames";
 
 type SidebarIconProps = {
     icon: string,
@@ -61,6 +62,7 @@ export default function SidebarIconManifest({ icon, name, id, setGameIcon, setCu
                 setOpenPopup(POPUPS.NONE)
                 setCurrentInstall("")
                 setCurrentGame(id)
+                markGameSeen(id)
                 setDisplayName(name)
                 setGameIcon(icon)
                 // @ts-ignore

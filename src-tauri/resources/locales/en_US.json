@@ -451,6 +451,7 @@
     "filter_all": "All",
     "filter_installed": "Installed",
     "installed_label": "Installed",
+    "new_badge": "New",
     "no_results": "No games match your search",
     "not_installed_label": "Not installed",
     "search_placeholder": "Search games",

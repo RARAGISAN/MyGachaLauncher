@@ -24,6 +24,7 @@ import SidebarGames from "./components/sidebar/SidebarGames";
 import SidebarGameList from "./components/sidebar/SidebarGameList";
 import SidebarDownloads from "./components/sidebar/SidebarDownloads";
 import { toPercent } from "./utils/progress";
+import { markGameSeen } from "./utils/newGames";
 import BackgroundControls from "./components/common/BackgroundControls";
 import { setTranslations, translate } from "./utils/i18n";
 import type { GameRatings } from "./types/protondb";
@@ -378,7 +379,7 @@ export default class App extends React.Component<any, any> {
                                                 enabled={true}
                                                 id={install.id}
                                                 hasUpdate={hasUpdate}
-                                                setCurrentInstall={this.setCurrentInstall}
+                                                setCurrentInstall={(id: string) => { markGameSeen(game?.biz); this.setCurrentInstall(id); }}
                                                 setOpenPopup={this.setOpenPopup}
                                                 currentPage={this.state.currentPage}
                                                 setCurrentPage={this.setCurrentPage}
@@ -1312,6 +1313,7 @@ export default class App extends React.Component<any, any> {
         if (!game) return;
         const install = this.state.installs.find((i: any) => i.manifest_id === game.manifest_id);
         this.setCurrentInstall(install?.id ?? "");
+        markGameSeen(biz);
         this.setCurrentGame(biz);
         this.setDisplayName(install?.name ?? game.display_name);
         this.setGameIcon(install?.game_icon ?? game.assets.game_icon);
