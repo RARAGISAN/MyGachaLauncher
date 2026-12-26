@@ -1,23 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- MyGachaLauncher icon: a gacha machine -->
-  <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a855f7"/>
-      <stop offset="1" stop-color="#6d28d9"/>
-    </linearGradient>
-    <clipPath id="glass"><circle cx="512" cy="372" r="292"/></clipPath>
-  </defs>
-  <path d="M286 560h452l94 356a60 60 0 0 1-58 76H250a60 60 0 0 1-58-76z" fill="url(#body)"/>
-  <circle cx="512" cy="372" r="340" fill="url(#body)"/>
-  <circle cx="512" cy="372" r="292" fill="#1e1338"/>
-  <g clip-path="url(#glass)">
-    <circle cx="330" cy="500" r="118" fill="#f472b6"/>
-    <circle cx="694" cy="500" r="118" fill="#38bdf8"/>
-    <circle cx="512" cy="590" r="118" fill="#a78bfa"/>
-    <circle cx="512" cy="372" r="118" fill="#fbbf24"/>
-  </g>
-  <path d="M300 300a225 225 0 0 1 110-118" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="40" stroke-linecap="round"/>
-  <rect x="220" y="640" width="584" height="60" rx="30" fill="#f5f3ff"/>
-  <circle cx="512" cy="842" r="96" fill="#f5f3ff"/>
-  <path d="M482 792v100a12 12 0 0 0 18 10l84-50a12 12 0 0 0 0-20l-84-50a12 12 0 0 0-18 10z" fill="#6d28d9"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-512 -512 1024 1024" width="1024" height="1024">
+<!-- MyGachaLauncher icon -->
+<defs>
+<path id="sword" transform="rotate(45) scale(.48) translate(0 735)" fill="#FA4BA7" d="M0 -2135L60 -1915V166Q60 216 91 244Q55 245 53 279C112 249 159 279 206 181Q202 302 100 309Q51 307 31 365V550L64 596L0 665L-64 596L-31 550V365Q-51 307 -100 309Q-202 302 -206 181C-159 279 -112 249 -53 279Q-55 245 -91 244Q-60 216 -60 166V-1915Z"/>
+<path id="side" d="M0 -215C-12 -307 -102 -312 -122 -279Q-66 -286 -35 -239C-175 -220 -216 -110 -216 21Q-216 91 -263 119Q-237 131 -206 120Q-212 152 -249 177Q-218 196 -168 177L-183 216Q-124 207 -126 149Q-95 199 0 231"/>
+<mask id="cut" maskUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024">
+<rect x="-512" y="-512" width="1024" height="1024" fill="white"/>
+<g transform="translate(0 -6) scale(1.26)" fill="black" stroke="black" stroke-width="46" stroke-linejoin="round">
+<use href="#side"/><use href="#side" transform="scale(-1 1)"/>
+<ellipse rx="155" ry="212"/>
+</g></mask></defs>
+<g mask="url(#cut)"><use href="#sword"/><use href="#sword" transform="scale(-1 1)"/></g>
+<g transform="translate(0 -6) scale(1.26)" fill="none" stroke="#7636BF" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+<use href="#side"/><use href="#side" transform="scale(-1 1)"/>
+<path d="M-126 149L-147 91Q-111 82 -86 51Q-91 90 -114 119Q-39 104 3 25Q2 101 -27 137Q38 111 66 46Q94 87 147 91L126 149"/>
+<path stroke="#FA4BA7" stroke-width="15" d="M-176 -11Q-194 52 -164 128M176 -11Q194 52 164 128"/>
+</g></svg>

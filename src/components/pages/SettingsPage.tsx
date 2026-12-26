@@ -251,7 +251,7 @@ export default function SettingsPage({ settings, fetchSettings, setCurrentPage, 
                         <div className="flex flex-col items-center justify-center h-full text-center p-8 relative overflow-hidden">
                             {/* Ambient background glow */}
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl pointer-events-none" />
-                            <img src="/launcher-icon.png" className="w-32 h-32 mb-6 rounded-3xl animate-bounce-slow hover:scale-105 transition-transform duration-500" style={{ animationDuration: '3s' }} alt="MyGachaLauncher"/>
+                            <img src="/launcher-icon.png" className="w-32 h-32 mb-6 animate-bounce-slow hover:scale-105 transition-transform duration-500" style={{ animationDuration: '3s' }} alt="MyGachaLauncher"/>
                             <h1 className="text-4xl font-black bg-gradient-to-r from-white via-pink-200 to-violet-200 bg-clip-text text-transparent mb-2">
                                 MyGachaLauncher
                             </h1>
