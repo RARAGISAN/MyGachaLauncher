@@ -31,7 +31,7 @@ export default function SidebarManifests({
     <React.Fragment>
       <div
         id="sidebar_manifests_toggle"
-        className="group text-white hover:text-white/55 w-8 h-16 mb-0 cursor-pointer flex-initial relative flex items-center justify-center"
+        className="group text-white hover:text-white/55 w-12 h-14 cursor-pointer flex-initial relative flex items-center justify-center"
         onClick={handleClick}>
         {/* Animated icon swap: Add when closed -> X when open */}
         <span className="absolute inset-0 flex items-center justify-center">
@@ -50,7 +50,7 @@ export default function SidebarManifests({
         {/* Purple shining dot over the Add icon when there are no installs and panel is closed */}
         {!hasInstalls && !isOpen && (
           <>
-            <span className="absolute top-4 right-0.5 flex h-2 w-2">
+            <span className="absolute top-3 right-2 flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-500 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.9)]"></span>
             </span>

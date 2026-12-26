@@ -22,13 +22,14 @@ interface GamesPageProps {
     games: GridGame[];
     installs: { manifest_id: string }[];
     ratings: GameRatings;
+    onlyInstalled: boolean;
+    setOnlyInstalled: (value: boolean) => void;
     onSelectGame: (biz: string) => void;
     onOpenTips: (biz: string) => void;
 }
 
-export default function GamesPage({ setCurrentPage, games, installs, ratings, onSelectGame, onOpenTips }: GamesPageProps) {
+export default function GamesPage({ setCurrentPage, games, installs, ratings, onlyInstalled, setOnlyInstalled, onSelectGame, onOpenTips }: GamesPageProps) {
     const [query, setQuery] = useState("");
-    const [onlyInstalled, setOnlyInstalled] = useState(false);
 
     const installed = useMemo(() => new Set(installs.map(i => i.manifest_id)), [installs]);
     // Installed games stay listed even when their manifest is disabled

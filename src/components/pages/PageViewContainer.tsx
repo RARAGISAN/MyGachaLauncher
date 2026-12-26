@@ -5,7 +5,7 @@ import RunnersPage from "./RunnersPage";
 import GamesPage, { type GridGame } from "./GamesPage";
 import ProtonTipsPage, { type TipsInstall } from "./ProtonTipsPage";
 import type { GameRatings } from "../../types/protondb";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { DownloadJobProgress, DownloadQueueStatePayload } from "../../types/downloadQueue";
 
 interface TelemetrySample {
@@ -101,6 +101,8 @@ export default function PageViewContainer({
     imageVersion = 0,
 }: PageViewContainerProps) {
     const isOpen = currentPage !== PAGES.NONE;
+    // Kept here so the choice survives leaving the games page. Until there is one, show the installed games if any.
+    const [onlyInstalled, setOnlyInstalled] = useState<boolean | null>(null);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -168,6 +170,8 @@ export default function PageViewContainer({
                         games={games}
                         installs={installs}
                         ratings={ratings}
+                        onlyInstalled={onlyInstalled ?? installs.length > 0}
+                        setOnlyInstalled={setOnlyInstalled}
                         onSelectGame={onSelectGame}
                         onOpenTips={onOpenTips}
                     />
