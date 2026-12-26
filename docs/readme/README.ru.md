@@ -62,6 +62,7 @@ MyGachaLauncher собирает ваши гача-игры в одном мес
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
 | Neverness to Everness | – | – |
+| Silver Palace | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
@@ -71,6 +72,7 @@ MyGachaLauncher собирает ваши гача-игры в одном мес
 **Добавлено в MyGachaLauncher**
 
 - **Neverness to Everness**: работает в Linux с DW-Proton, который лаунчер выбирает сам. Пока это подтверждено на одном компьютере.
+- **Silver Palace**: работает в Linux с DW-Proton и устанавливается через официальный установщик игры. Пока это подтверждено на одном компьютере.
 - **GODDESS OF VICTORY: NIKKE**: устанавливается через официальный установщик игры, только в Linux. В самой игре ещё не проверялось.
 
 > [!WARNING]

@@ -62,6 +62,7 @@ MyGachaLauncher는 가챠 게임을 한곳에 모아 주는 런처입니다. 게
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
 | Neverness to Everness | – | – |
+| Silver Palace | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
@@ -71,6 +72,7 @@ MyGachaLauncher는 가챠 게임을 한곳에 모아 주는 런처입니다. 게
 **MyGachaLauncher에서 추가한 게임**
 
 - **Neverness to Everness**: Linux에서 DW-Proton으로 실행되며, DW-Proton은 런처가 자동으로 선택합니다. 지금까지 컴퓨터 한 대에서 확인했습니다.
+- **Silver Palace**: Linux에서 DW-Proton으로 실행되며, 게임의 공식 설치 프로그램으로 설치합니다. 지금까지 컴퓨터 한 대에서 확인했습니다.
 - **GODDESS OF VICTORY: NIKKE**: 게임의 공식 설치 프로그램으로 설치하며, Linux에서만 지원됩니다. 실제 플레이는 아직 테스트하지 않았습니다.
 
 > [!WARNING]

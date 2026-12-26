@@ -62,6 +62,7 @@ MyGachaLauncher 把你的抽卡游戏集中到一处。它负责下载和更新�
 | Punishing: Gray Raven | – | – |
 | Aether Gazer | – | – |
 | Neverness to Everness | – | – |
+| Silver Palace | – | – |
 | Petit Planet | – | – |
 | Stella Sora | – | – |
 | The Seven Deadly Sins: Grand Cross | – | – |
@@ -71,6 +72,7 @@ MyGachaLauncher 把你的抽卡游戏集中到一处。它负责下载和更新�
 **MyGachaLauncher 新增的游戏**
 
 - **Neverness to Everness**: 可在 Linux 上通过 DW-Proton 运行，启动器会自动选择 DW-Proton。目前仅在一台电脑上确认过。
+- **Silver Palace**: 可在 Linux 上通过 DW-Proton 运行，并通过游戏的官方安装程序安装。目前仅在一台电脑上确认过。
 - **GODDESS OF VICTORY: NIKKE**: 通过游戏的官方安装程序安装，仅支持 Linux。尚未进行实际游玩测试。
 
 > [!WARNING]
