@@ -113,3 +113,8 @@ body {
 .scrollbar-none::-webkit-scrollbar { /* Chrome, Safari */
     display: none;
 }
+/* Games fade in and out at the ends of the sidebar list, sized by SidebarGameList */
+.sidebar-game-list {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top, 0px), #000 calc(100% - var(--fade-bottom, 0px)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top, 0px), #000 calc(100% - var(--fade-bottom, 0px)), transparent);
+}

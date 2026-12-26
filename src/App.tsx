@@ -20,6 +20,7 @@ import { startInitialLoad, NetworkMonitor, type RecoveryProgress, type NetworkSt
 import { showDialogAsync, closeCurrentDialog } from "./context/DialogContext";
 import SidebarRunners from "./components/sidebar/SidebarRunners.tsx";
 import SidebarGames from "./components/sidebar/SidebarGames";
+import SidebarGameList from "./components/sidebar/SidebarGameList";
 import SidebarDownloads from "./components/sidebar/SidebarDownloads";
 import { toPercent } from "./utils/progress";
 import BackgroundControls from "./components/common/BackgroundControls";
@@ -131,7 +132,7 @@ export default class App extends React.Component<any, any> {
             downloadManagerOpen: false,
             speedHistory: [] as { net: number; disk: number }[],
             downloadsPageOpen: false,
-            currentPage: PAGES.NONE,
+            currentPage: PAGES.GAMES,
             protonRatings: {} as GameRatings,
             tipsGame: "",
             tipsReturnPage: PAGES.NONE,
@@ -339,43 +340,14 @@ export default class App extends React.Component<any, any> {
                         imageVersion={this.state.imageVersion}
                     />
                     <div className="h-full w-16 p-2 bg-black/50 flex flex-col items-center justify-start animate-slideInLeft relative z-30" style={{ animationDelay: '100ms' }}>
-                        {/* Separate, centered section for the download/manifests toggle */}
-                        <div className="flex items-center justify-center h-16 animate-slideInLeft" style={{ animationDelay: '150ms' }}>
-                            <SidebarManifests
-                                isOpen={this.state.manifestsOpenVisual}
-                                popup={this.state.openPopup}
-                                hasInstalls={(this.state.installs?.length || 0) > 0}
-                                currentPage={this.state.currentPage}
-                                setCurrentPage={this.setCurrentPage}
-                                onToggle={() => {
-                                    const nextOpen = !this.state.manifestsOpenVisual;
-                                    // Instant visual flip for spam-safe reversible transitions
-                                    this.setState((prev: any) => ({
-                                        manifestsOpenVisual: nextOpen,
-                                        globalSettings: { ...prev.globalSettings, hide_manifests: !nextOpen }
-                                    }));
-                                    // Persist setting asynchronously, no timeouts
-                                    invoke("update_settings_manifests_hide", { enabled: !nextOpen }).then(() => { });
-                                }}
-                            />
+                        {/* All games, always at the top */}
+                        <div className="flex flex-shrink-0 items-center justify-center h-16 animate-slideInLeft" style={{ animationDelay: '150ms' }}>
+                            <SidebarGames popup={this.state.openPopup} currentPage={this.state.currentPage} setCurrentPage={this.setCurrentPage} />
                         </div>
-                        {/* Scrollable section for installs and separators */}
-                        <div className="flex flex-col pb-2 gap-2 flex-shrink overflow-scroll scrollbar-none select-none animate-slideInLeft" style={{ animationDelay: '200ms' }}>
-                            <div className={"w-full transition-all duration-500 ease-in-out overflow-visible scrollbar-none gap-3 flex flex-col flex-shrink items-center"} style={{
-                                maxHeight: "0px",
-                                opacity: 0,
-                                transform: "translateY(-10px)"
-                            }}>
-                                {/* Manifests moved to the top bar */}
-                            </div>
-                            <div className={`w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent transition-all duration-500 ${this.state.manifestsClosing ? 'animate-slideUpToPosition' : ''}`} style={{
-                                animationDelay: this.state.manifestsClosing ? "100ms" : "0ms",
-                                '--target-y': this.state.manifestsClosing ? `-${(this.state.gamesinfo.length * 56) + 12}px` : '0px'
-                            } as React.CSSProperties} />
-                            <div className={`gap-3 flex flex-col items-center scrollbar-none overflow-scroll select-none transition-all duration-500 ${this.state.manifestsClosing ? 'animate-slideUpToPosition' : (this.state.globalSettings.hide_manifests ? '' : 'animate-slideDownToPosition')}`} style={{
-                                animationDelay: this.state.manifestsClosing ? "100ms" : "0ms",
-                                '--target-y': this.state.manifestsClosing ? `-${(this.state.gamesinfo.length * 56) + 12}px` : '0px'
-                            } as React.CSSProperties}>
+                        <div className="flex-shrink-0 w-full h-px mb-2 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                        {/* Installed games. Only the list scrolls, so the button to add games stays in view right below it */}
+                        <div className="flex flex-col flex-1 min-h-0 w-full items-center pb-2 animate-slideInLeft" style={{ animationDelay: '200ms' }}>
+                            <SidebarGameList selectedId={this.state.currentInstall}>
                                 {this.state.installs.map((install: any, index: number) => {
                                     // Find corresponding game manifest info by manifest_id
                                     const game = (this.state.gamesinfo || []).find((g: any) => g.manifest_id === install.manifest_id);
@@ -465,6 +437,25 @@ export default class App extends React.Component<any, any> {
                                         </div>
                                     </div>
                                 )}
+                            </SidebarGameList>
+                            <div className="flex-shrink-0">
+                                <SidebarManifests
+                                    isOpen={this.state.manifestsOpenVisual}
+                                    popup={this.state.openPopup}
+                                    hasInstalls={(this.state.installs?.length || 0) > 0}
+                                    currentPage={this.state.currentPage}
+                                    setCurrentPage={this.setCurrentPage}
+                                    onToggle={() => {
+                                        const nextOpen = !this.state.manifestsOpenVisual;
+                                        // Instant visual flip for spam-safe reversible transitions
+                                        this.setState((prev: any) => ({
+                                            manifestsOpenVisual: nextOpen,
+                                            globalSettings: { ...prev.globalSettings, hide_manifests: !nextOpen }
+                                        }));
+                                        // Persist setting asynchronously, no timeouts
+                                        invoke("update_settings_manifests_hide", { enabled: !nextOpen }).then(() => { });
+                                    }}
+                                />
                             </div>
                         </div>
                         {/* Sidebar bottom icons - single container with dynamic stagger delays */}
@@ -477,8 +468,6 @@ export default class App extends React.Component<any, any> {
                             const bottomItems: React.ReactNode[] = [
                                 // Divider
                                 <div key="divider" className="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />,
-                                // Games grid
-                                <SidebarGames key="games" popup={this.state.openPopup} currentPage={this.state.currentPage} setCurrentPage={this.setCurrentPage} />,
                                 // Downloads
                                 <SidebarDownloads
                                     key="downloads"
@@ -498,7 +487,7 @@ export default class App extends React.Component<any, any> {
                             ];
 
                             return (
-                                <div className="flex flex-col gap-4 flex-shrink overflow-visible scrollbar-none mt-auto items-center">
+                                <div className="flex flex-col gap-4 flex-shrink-0 items-center">
                                     {bottomItems.map((item, index) => (
                                         <div
                                             key={index}
