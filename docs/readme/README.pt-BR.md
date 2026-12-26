@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/RARAGISAN/MyGachaLauncher/releases/latest"><img src="https://img.shields.io/github/v/release/RARAGISAN/MyGachaLauncher?color=34d399" alt="Download"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7c3aed" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Linux%20%7C%20Windows-38bdf8" alt="Linux, Windows">
+  <img src="https://img.shields.io/badge/platform-Linux-38bdf8" alt="Linux">
   <img src="https://img.shields.io/badge/Tauri%202%20%2B%20Rust%20%2B%20React-f472b6" alt="Tauri 2, Rust, React">
   <img src="https://img.shields.io/badge/status-early%20testing-fbbf24" alt="Status: em fase inicial de testes">
 </p>
@@ -84,10 +84,17 @@ Estas são as versões globais. A maioria das definições de jogos vem da lista
 
 Baixe o arquivo do seu sistema na [versão mais recente](https://github.com/RARAGISAN/MyGachaLauncher/releases/latest). Os pacotes são para Linux de 64 bits (x86).
 
-| Sistema | Instale com |
-|:--|:--|
-| CachyOS, Arch Linux | `sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst` |
-| Ubuntu 24.04 ou mais novo | `sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb` |
+**CachyOS, Arch Linux**
+
+```shell
+sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+**Ubuntu 24.04 ou mais novo**
+
+```shell
+sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb
+```
 
 Abra o MyGachaLauncher pelo menu de aplicativos, escolha um jogo e clique em **Install**.
 

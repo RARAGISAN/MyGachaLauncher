@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/RARAGISAN/MyGachaLauncher/releases/latest"><img src="https://img.shields.io/github/v/release/RARAGISAN/MyGachaLauncher?color=34d399" alt="下载"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7c3aed" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Linux%20%7C%20Windows-38bdf8" alt="Linux, Windows">
+  <img src="https://img.shields.io/badge/platform-Linux-38bdf8" alt="Linux">
   <img src="https://img.shields.io/badge/Tauri%202%20%2B%20Rust%20%2B%20React-f472b6" alt="Tauri 2, Rust, React">
   <img src="https://img.shields.io/badge/status-early%20testing-fbbf24" alt="状态：早期测试">
 </p>
@@ -84,10 +84,17 @@ MyGachaLauncher 把你的抽卡游戏集中到一处。它负责下载和更新�
 
 从[最新版本](https://github.com/RARAGISAN/MyGachaLauncher/releases/latest)下载适合你系统的文件。安装包适用于 64 位 (x86) Linux。
 
-| 系统 | 安装命令 |
-|:--|:--|
-| CachyOS, Arch Linux | `sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst` |
-| Ubuntu 24.04 或更高版本 | `sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb` |
+**CachyOS, Arch Linux**
+
+```shell
+sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+**Ubuntu 24.04 或更高版本**
+
+```shell
+sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb
+```
 
 从应用程序菜单打开 MyGachaLauncher，选择一款游戏，然后点击 **安装**。
 

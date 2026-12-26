@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/RARAGISAN/MyGachaLauncher/releases/latest"><img src="https://img.shields.io/github/v/release/RARAGISAN/MyGachaLauncher?color=34d399" alt="다운로드"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7c3aed" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Linux%20%7C%20Windows-38bdf8" alt="Linux, Windows">
+  <img src="https://img.shields.io/badge/platform-Linux-38bdf8" alt="Linux">
   <img src="https://img.shields.io/badge/Tauri%202%20%2B%20Rust%20%2B%20React-f472b6" alt="Tauri 2, Rust, React">
   <img src="https://img.shields.io/badge/status-early%20testing-fbbf24" alt="상태: 초기 테스트">
 </p>
@@ -84,10 +84,17 @@ MyGachaLauncher는 가챠 게임을 한곳에 모아 주는 런처입니다. 게
 
 [최신 릴리스](https://github.com/RARAGISAN/MyGachaLauncher/releases/latest)에서 사용 중인 시스템에 맞는 파일을 다운로드하세요. 패키지는 64비트(x86) Linux용입니다.
 
-| 시스템 | 설치 명령 |
-|:--|:--|
-| CachyOS, Arch Linux | `sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst` |
-| Ubuntu 24.04 이상 | `sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb` |
+**CachyOS, Arch Linux**
+
+```shell
+sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+**Ubuntu 24.04 이상**
+
+```shell
+sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb
+```
 
 애플리케이션 메뉴에서 MyGachaLauncher를 열고 게임을 고른 다음 **Install**을 클릭하세요.
 
