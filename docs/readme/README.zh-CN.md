@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/RARAGISAN/MyGachaLauncher/releases/latest"><img src="https://img.shields.io/github/v/release/RARAGISAN/MyGachaLauncher?color=34d399" alt="下载"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7c3aed" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Linux%20%7C%20Windows-38bdf8" alt="Linux, Windows">
+  <img src="https://img.shields.io/badge/platform-Linux-38bdf8" alt="Linux">
   <img src="https://img.shields.io/badge/Tauri%202%20%2B%20Rust%20%2B%20React-f472b6" alt="Tauri 2, Rust, React">
   <img src="https://img.shields.io/badge/status-early%20testing-fbbf24" alt="状态：早期测试">
 </p>
@@ -28,12 +29,13 @@ MyGachaLauncher 把你的抽卡游戏集中到一处。它负责下载和更新�
 
 ## 功能
 
-- **游戏库：** 以竖版封面网格展示所有游戏，支持搜索和筛选已安装的游戏。
+- **游戏库：** 以竖版封面网格展示所有游戏，支持搜索和筛选已安装的游戏。启动器打开后会直接显示已安装的游戏。
 - **ProtonDB 评级：** 对于有 Steam 页面的游戏，显示当前的社区评级，从 Borked 到 Platinum。
 - **Proton 建议：** 根据社区报告对 Proton 版本和启动选项排序，并优先参考与你的电脑相近的配置。你的硬件信息不会离开你的电脑。
 - **运行器管理：** 直接在启动器中安装 GE、CachyOS、DW 以及 Valve 官方等 Proton 版本。
 - **自定义游戏来源：** 通过 URL 添加任意清单仓库中的游戏。
 - **下载管理：** 支持队列、暂停、继续、限速和修复损坏的文件。
+- **清理残留进程：** 在 Linux 上，如果游戏崩溃后仍有进程残留，点击 PLAY 时会询问是否将其关闭并重新启动。
 - **单独的游戏设置：** 在支持的游戏中使用 XXMI 模组和 FPS 解锁，还可设置 GameMode、MangoHud、Gamescope、环境变量和启动参数。
 - **多语言：** 界面提供英语、德语、西班牙语、日语、波兰语、俄语、乌克兰语和中文。最新的页面目前仍只有英文。
 
@@ -78,9 +80,27 @@ MyGachaLauncher 把你的抽卡游戏集中到一处。它负责下载和更新�
 > [!WARNING]
 > 这些游戏大多不正式支持 Linux，其反作弊系统也可能随时变化。游戏可能在更新后无法运行，也不能排除账号被封禁的可能。在任何系统上，模组和 FPS 解锁都会增加这种风险。请自行承担风险，最好先用小号尝试。
 
-## 安装
+## 下载
 
-目前还没有公开发行版，因此需要从源代码构建启动器。开发在 Linux 上进行，Windows 版本尚未测试。
+从[最新版本](https://github.com/RARAGISAN/MyGachaLauncher/releases/latest)下载适合你系统的文件。安装包适用于 64 位 (x86) Linux。
+
+**CachyOS, Arch Linux**
+
+```shell
+sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+**Ubuntu 24.04 或更高版本**
+
+```shell
+sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb
+```
+
+从应用程序菜单打开 MyGachaLauncher，选择一款游戏，然后点击 **安装**。
+
+目前没有 Windows 下载，因为启动器尚未在 Windows 上测试过。
+
+## 从源代码构建
 
 ### 准备工作
 

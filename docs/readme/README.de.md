@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/RARAGISAN/MyGachaLauncher/releases/latest"><img src="https://img.shields.io/github/v/release/RARAGISAN/MyGachaLauncher?color=34d399" alt="Download"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7c3aed" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Linux%20%7C%20Windows-38bdf8" alt="Linux, Windows">
+  <img src="https://img.shields.io/badge/platform-Linux-38bdf8" alt="Linux">
   <img src="https://img.shields.io/badge/Tauri%202%20%2B%20Rust%20%2B%20React-f472b6" alt="Tauri 2, Rust, React">
   <img src="https://img.shields.io/badge/status-early%20testing-fbbf24" alt="Status: frühe Testphase">
 </p>
@@ -28,12 +29,13 @@ MyGachaLauncher bringt deine Gacha-Spiele an einem Ort zusammen. Er lädt sie he
 
 ## Funktionen
 
-- **Spielebibliothek.** Alle Spiele in einem Raster mit hochformatigen Covern, Suche und Filter für installierte Spiele.
+- **Spielebibliothek.** Alle Spiele in einem Raster mit hochformatigen Covern, Suche und Filter für installierte Spiele. Der Launcher öffnet sich direkt bei deinen installierten Spielen.
 - **ProtonDB-Bewertungen.** Jedes Spiel mit Steam-Seite zeigt seine aktuelle Community-Bewertung, von Borked bis Platinum.
 - **Proton-Tipps.** Ordnet Proton-Versionen und Startoptionen nach Community-Berichten und gewichtet ähnliche Computer wie deinen stärker. Deine Hardwaredaten verlassen nie deinen Computer.
 - **Runner-Verwaltung.** Installiert Proton-Versionen wie GE, CachyOS, DW und die von Valve direkt im Launcher.
 - **Eigene Spielquellen.** Fügt Spiele aus jedem Manifest-Repository per URL hinzu.
 - **Downloads im Griff.** Warteschlange, Pausieren, Fortsetzen, Tempolimit und Reparatur beschädigter Dateien.
+- **Keine hängenden Spiele.** Wenn unter Linux nach einem Absturz noch etwas vom Spiel läuft, bietet PLAY an, es zu schließen und neu zu starten.
 - **Einstellungen pro Spiel.** XXMI-Mods und FPS-Unlocker, wo unterstützt, dazu GameMode, MangoHud, Gamescope, Umgebungsvariablen und Startargumente.
 - **In deiner Sprache.** Die Oberfläche gibt es auf Englisch, Deutsch, Spanisch, Japanisch, Polnisch, Russisch, Ukrainisch und Chinesisch. Die neuesten Ansichten sind bisher nur auf Englisch.
 
@@ -78,9 +80,27 @@ Dies sind die globalen Versionen. Die meisten Spieldefinitionen stammen aus der 
 > [!WARNING]
 > Die meisten dieser Spiele unterstützen Linux nicht offiziell, und ihr Anti-Cheat kann sich jederzeit ändern. Ein Spiel kann nach einem Update nicht mehr funktionieren, und eine Kontosperre lässt sich nicht ausschließen. Mods und FPS-Unlocker erhöhen dieses Risiko auf jedem System. Die Nutzung erfolgt auf eigene Gefahr, am besten zuerst mit einem Zweitkonto.
 
-## Installation
+## Download
 
-Es gibt noch keine öffentliche Version, daher musst du den Launcher vorerst selbst aus dem Quellcode bauen. Entwickelt wird unter Linux, Windows-Builds wurden noch nicht getestet.
+Lade die Datei für dein System aus der [neuesten Version](https://github.com/RARAGISAN/MyGachaLauncher/releases/latest) herunter. Die Pakete sind für 64-Bit-Linux (x86).
+
+**CachyOS, Arch Linux**
+
+```shell
+sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+**Ubuntu 24.04 oder neuer**
+
+```shell
+sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb
+```
+
+Öffne MyGachaLauncher über das Anwendungsmenü, wähle ein Spiel und klicke auf **INSTALLIEREN**.
+
+Für Windows gibt es noch keinen Download, weil der Launcher dort noch nicht getestet wurde.
+
+## Aus dem Quellcode bauen
 
 ### Was du brauchst
 

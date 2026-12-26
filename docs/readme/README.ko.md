@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/RARAGISAN/MyGachaLauncher/releases/latest"><img src="https://img.shields.io/github/v/release/RARAGISAN/MyGachaLauncher?color=34d399" alt="다운로드"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7c3aed" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Linux%20%7C%20Windows-38bdf8" alt="Linux, Windows">
+  <img src="https://img.shields.io/badge/platform-Linux-38bdf8" alt="Linux">
   <img src="https://img.shields.io/badge/Tauri%202%20%2B%20Rust%20%2B%20React-f472b6" alt="Tauri 2, Rust, React">
   <img src="https://img.shields.io/badge/status-early%20testing-fbbf24" alt="상태: 초기 테스트">
 </p>
@@ -28,12 +29,13 @@ MyGachaLauncher는 가챠 게임을 한곳에 모아 주는 런처입니다. 게
 
 ## 기능
 
-- **게임 라이브러리:** 모든 게임을 세로형 표지 그리드로 보여 주며, 검색과 설치된 게임 필터를 제공합니다.
+- **게임 라이브러리:** 모든 게임을 세로형 표지 그리드로 보여 주며, 검색과 설치된 게임 필터를 제공합니다. 런처를 열면 설치된 게임이 바로 표시됩니다.
 - **ProtonDB 등급:** Steam 페이지가 있는 게임은 Borked부터 Platinum까지 현재 커뮤니티 등급을 표시합니다.
 - **Proton 팁:** 커뮤니티 보고를 바탕으로 Proton 빌드와 실행 옵션의 순위를 매기며, 내 컴퓨터와 비슷한 환경에 더 큰 비중을 둡니다. 하드웨어 정보는 컴퓨터 밖으로 전송되지 않습니다.
 - **러너 관리자:** GE, CachyOS, DW, Valve 공식 버전 등의 Proton 빌드를 런처에서 바로 설치합니다.
 - **나만의 게임 소스:** 매니페스트 저장소의 URL로 게임을 추가합니다.
 - **다운로드 관리:** 대기열, 일시 정지, 이어받기, 속도 제한, 손상된 파일 복구를 지원합니다.
+- **남은 프로세스 정리:** Linux에서 게임이 강제 종료된 뒤 프로세스가 남아 있으면, PLAY를 누를 때 이를 닫고 다시 시작할지 묻습니다.
 - **게임별 설정:** 지원되는 게임의 XXMI 모드와 FPS 제한 해제, 그리고 GameMode, MangoHud, Gamescope, 환경 변수, 실행 인수를 설정합니다.
 - **다국어:** 인터페이스는 영어, 독일어, 스페인어, 일본어, 폴란드어, 러시아어, 우크라이나어, 중국어로 제공됩니다. 최신 화면은 아직 영어로만 표시되며, 한국어 인터페이스는 아직 없습니다.
 
@@ -78,9 +80,27 @@ MyGachaLauncher는 가챠 게임을 한곳에 모아 주는 런처입니다. 게
 > [!WARNING]
 > 이 게임들은 대부분 Linux를 공식 지원하지 않으며, 안티치트는 언제든 바뀔 수 있습니다. 업데이트 후 게임이 작동하지 않을 수 있고, 계정 정지 가능성도 배제할 수 없습니다. 모드와 FPS 제한 해제는 어떤 시스템에서든 그 위험을 높입니다. 사용에 따른 책임은 본인에게 있으며, 가능하면 부계정으로 먼저 시험해 보세요.
 
-## 설치
+## 다운로드
 
-아직 공개 릴리스가 없어 지금은 소스에서 직접 빌드해야 합니다. 개발은 Linux에서 진행되며, Windows 빌드는 아직 테스트하지 않았습니다.
+[최신 릴리스](https://github.com/RARAGISAN/MyGachaLauncher/releases/latest)에서 사용 중인 시스템에 맞는 파일을 다운로드하세요. 패키지는 64비트(x86) Linux용입니다.
+
+**CachyOS, Arch Linux**
+
+```shell
+sudo pacman -U ~/Downloads/mygachalauncher-bin-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+**Ubuntu 24.04 이상**
+
+```shell
+sudo apt install ~/Downloads/mygachalauncher_1.0.0_amd64.deb
+```
+
+애플리케이션 메뉴에서 MyGachaLauncher를 열고 게임을 고른 다음 **Install**을 클릭하세요.
+
+Windows에서는 아직 테스트하지 않아 Windows용 다운로드는 없습니다.
+
+## 소스에서 빌드하기
 
 ### 준비물
 
