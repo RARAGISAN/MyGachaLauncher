@@ -79,6 +79,8 @@ export default {
 				'scaleIn': 'scaleIn 200ms ease-out both',
 				'bounce-slow': 'bounceSlow 3s ease-in-out infinite',
 				'backdrop-in': 'backdropIn 200ms ease-out both',
+				// Slow blink. Stepped, so it redraws about 10 times a second instead of on every frame
+				'new-badge': 'newBadge 1500ms steps(12) infinite alternate',
 				// Tailwind's own ping never ends, which keeps the whole window redrawing while idle
 				'ping': 'ping 1s cubic-bezier(0, 0, 0.2, 1) 5 forwards',
 			},
@@ -138,6 +140,10 @@ export default {
 				bounceSlow: {
 					'0%, 100%': { transform: 'translateY(0)' },
 					'50%': { transform: 'translateY(-10px)' }
+				},
+				newBadge: {
+					'0%, 20%': { opacity: '1' },
+					'100%': { opacity: '0.25' }
 				},
 				backdropIn: {
 					'0%': { opacity: '0.01' },
