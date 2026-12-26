@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import SidebarIconManifest from "../sidebar/SidebarIconManifest.tsx";
 import { POPUPS } from "../popups/POPUPS.ts";
 import { isLinux } from "../../utils/imagePreloader";
@@ -29,6 +30,9 @@ interface ManifestsPanelProps {
   onRequestClose?: () => void;
   imageVersion?: number; // Used to force image re-load after network recovery
 }
+
+// Width of the scroll arrows (w-10)
+const ARROW_WIDTH = 40;
 
 const ManifestsPanel: React.FC<ManifestsPanelProps> = ({
   openPopup,
@@ -61,6 +65,55 @@ const ManifestsPanel: React.FC<ManifestsPanelProps> = ({
     document.addEventListener('mousedown', handleDocMouseDown);
     return () => document.removeEventListener('mousedown', handleDocMouseDown);
   }, [manifestsOpenVisual, openPopup, manifestsPanelRef, onRequestClose]);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScroll, setCanScroll] = useState({ left: false, right: false });
+
+  const updateCanScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setCanScroll((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  // The room for the icons changes with the window and with the play stats next to them
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(updateCanScroll);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [updateCanScroll]);
+
+  useEffect(updateCanScroll, [gamesinfo, updateCanScroll]);
+
+  // Keep the selected game in view, clear of the arrows
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !manifestsOpenVisual || !currentGame) return;
+    const icon = document.getElementById(currentGame);
+    if (!icon || !el.contains(icon)) return;
+    const view = el.getBoundingClientRect();
+    const box = icon.getBoundingClientRect();
+    if (box.left < view.left + ARROW_WIDTH) {
+      el.scrollBy({ left: box.left - view.left - ARROW_WIDTH, behavior: "smooth" });
+    } else if (box.right > view.right - ARROW_WIDTH) {
+      el.scrollBy({ left: box.right - view.right + ARROW_WIDTH, behavior: "smooth" });
+    }
+  }, [currentGame, manifestsOpenVisual, gamesinfo.length]);
+
+  // A regular mouse wheel only scrolls vertically, so move the row with it
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.currentTarget.scrollLeft += e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * 20 : e.deltaY;
+  };
+
+  const scrollByPage = (direction: 1 | -1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * (el.clientWidth - 2 * ARROW_WIDTH), behavior: "smooth" });
+  };
 
   const variantsContainer = {
     closed: {
@@ -114,58 +167,80 @@ const ManifestsPanel: React.FC<ManifestsPanelProps> = ({
   }
 
   return (
-    <div className="absolute top-0 left-16 right-0 z-20 pointer-events-none">
-      <div className="pl-3 pt-2 pr-6">
-        <motion.div
-          ref={manifestsPanelRef}
-          className="relative inline-flex rounded-2xl border border-white/10 bg-black/50 shadow-2xl overflow-hidden pointer-events-auto origin-left"
-          initial="closed"
-          animate={animationState}
-          // @ts-ignore
-          variants={variantsContainer}
+    <motion.div
+      ref={manifestsPanelRef}
+      className="relative flex max-w-full rounded-2xl border border-white/10 bg-black/50 shadow-2xl overflow-hidden pointer-events-auto origin-left"
+      initial="closed"
+      animate={animationState}
+      // @ts-ignore
+      variants={variantsContainer}
+    >
+      {/* layoutScroll keeps the icons' layout animation from replaying the scroll offset */}
+      <motion.div
+        ref={scrollRef}
+        layoutScroll
+        onScroll={updateCanScroll}
+        onWheel={handleWheel}
+        className="flex flex-row items-center gap-1.5 min-w-0 overflow-x-auto px-3 py-2 scrollbar-none select-none"
+      >
+        {gamesinfo.map((game, _index) => {
+          // Use dynamic background if available (skip on Linux), otherwise fall back to static
+          // Using || handles undefined, null, and empty string cases
+          let bg = (!isLinux && game.assets.game_live_background) || game.assets.game_background;
+
+          return (
+            <motion.div
+              key={`${game.biz}-v${imageVersion}`}
+              // @ts-ignore
+              variants={variantsItem}
+              className="flex-shrink-0"
+              layout
+            >
+              <SidebarIconManifest
+                variant="floating"
+                sizeClass="w-12 h-12"
+                popup={openPopup}
+                icon={game.assets.game_icon}
+                background={bg}
+                name={game.display_name}
+                enabled={game.manifest_enabled}
+                id={game.biz}
+                currentGame={currentGame}
+                setCurrentGame={setCurrentGame}
+                setOpenPopup={setOpenPopup}
+                setDisplayName={setDisplayName}
+                setBackground={setBackground}
+                setCurrentInstall={setCurrentInstall}
+                setGameIcon={setGameIcon}
+              />
+            </motion.div>
+          )
+        })}
+      </motion.div>
+
+      {canScroll.left && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={() => scrollByPage(-1)}
+          className="absolute top-0 left-0 h-full w-10 flex items-center justify-start pl-1.5 text-white/70 hover:text-white bg-gradient-to-r from-black/90 via-black/60 to-transparent"
         >
-          <div className="flex flex-row items-center gap-2 overflow-x-auto px-3 py-2 scrollbar-none select-none">
-            {gamesinfo.map((game, _index) => {
-              // Use dynamic background if available (skip on Linux), otherwise fall back to static
-              // Using || handles undefined, null, and empty string cases
-              let bg = (!isLinux && game.assets.game_live_background) || game.assets.game_background;
-
-              return (
-                <motion.div
-                  key={`${game.biz}-v${imageVersion}`}
-                  // @ts-ignore
-                  variants={variantsItem}
-                  layout
-                >
-                  <SidebarIconManifest
-                    variant="floating"
-                    sizeClass="w-12 h-12"
-                    popup={openPopup}
-                    icon={game.assets.game_icon}
-                    background={bg}
-                    name={game.display_name}
-                    enabled={game.manifest_enabled}
-                    id={game.biz}
-                    currentGame={currentGame}
-                    setCurrentGame={setCurrentGame}
-                    setOpenPopup={setOpenPopup}
-                    setDisplayName={setDisplayName}
-                    setBackground={setBackground}
-                    setCurrentInstall={setCurrentInstall}
-                    setGameIcon={setGameIcon}
-                  />
-                </motion.div>
-              )
-            })}
-          </div>
-
-          {/* Edge fades to hint horizontal scroll */}
-          {/* We treat these as purely decorative; no need to animate individually, they just fade with container */}
-          <div className="pointer-events-none absolute top-0 left-0 h-full w-10 bg-gradient-to-r from-black/50 to-transparent" />
-          <div className="pointer-events-none absolute top-0 right-0 h-full w-12 bg-gradient-to-l from-black/50 to-transparent" />
-        </motion.div>
-      </div>
-    </div>
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+      )}
+      {canScroll.right && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={() => scrollByPage(1)}
+          className="absolute top-0 right-0 h-full w-10 flex items-center justify-end pr-1.5 text-white/70 hover:text-white bg-gradient-to-l from-black/90 via-black/60 to-transparent"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      )}
+    </motion.div>
   );
 };
 

@@ -58,10 +58,10 @@ export default function PlayStatsOverlay({
     if (!isVisible) return null;
 
     return (
-        <div className="absolute top-4 right-6 z-20 animate-slideInRight pointer-events-none" style={{ animationDelay: "120ms" }}>
+        <div className="mt-2 flex-shrink-0 whitespace-nowrap animate-slideInRight pointer-events-none" style={{ animationDelay: "120ms" }}>
             <div className="rounded-xl border border-white/10 bg-black/50 shadow-lg">
                 <div className="flex items-stretch divide-x divide-white/10">
-                    <div className="px-3 py-2.5 min-w-[175px]">
+                    <div className="px-3 py-2.5">
                         <div className="flex items-center gap-2.5">
                             <Clock3 className="w-5 h-5 text-white/55 flex-shrink-0" />
                             <div className="min-w-0">
@@ -70,7 +70,7 @@ export default function PlayStatsOverlay({
                             </div>
                         </div>
                     </div>
-                    <div className="px-3 py-2.5 min-w-[175px]">
+                    <div className="px-3 py-2.5">
                         <div className="flex items-center gap-2.5">
                             <CalendarDays className="w-5 h-5 text-white/55 flex-shrink-0" />
                             <div className="min-w-0">

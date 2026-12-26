@@ -10,6 +10,7 @@ import AppLoadingScreen from "./components/AppLoadingScreen";
 import SidebarManifests from "./components/sidebar/SidebarManifests.tsx";
 import { determineButtonType } from "./utils/determineButtonType";
 import BackgroundLayer from "./components/layout/BackgroundLayer";
+import TopBar from "./components/layout/TopBar";
 import ManifestsPanel from "./components/layout/ManifestsPanel";
 import ActionBar from "./components/layout/ActionBar";
 import PopupOverlay from "./components/layout/PopupOverlay";
@@ -318,26 +319,37 @@ export default class App extends React.Component<any, any> {
                         <div className="absolute inset-0 backdrop-fallback-grid opacity-[0.06]" />
                     </div>
                     {/* Top floating manifest panel (slides out from left), toggled by the sidebar chevron */}
-                    <ManifestsPanel
-                        openPopup={this.state.openPopup}
-                        manifestsOpenVisual={this.state.manifestsOpenVisual}
-                        manifestsInitialLoading={this.state.manifestsInitialLoading}
-                        gamesinfo={this.state.currentGame !== "" ? this.state.gamesinfo : []}
-                        manifestsPanelRef={this.manifestsPanelRef}
-                        currentGame={this.state.currentGame}
-                        setCurrentGame={this.setCurrentGame}
-                        setOpenPopup={this.setOpenPopup}
-                        setDisplayName={this.setDisplayName}
-                        setBackground={this.setBackground}
-                        setCurrentInstall={this.setCurrentInstall}
-                        setGameIcon={this.setGameIcon}
-                        onRequestClose={() => {
-                            if (this.state.manifestsOpenVisual && this.state.openPopup === POPUPS.NONE) {
-                                this.setState({ manifestsOpenVisual: false });
-                            }
-                        }}
-                        imageVersion={this.state.imageVersion}
-                    />
+                    <TopBar
+                        end={
+                            <PlayStatsOverlay
+                                lastPlayedTime={this.state.installSettings?.last_played_time}
+                                totalPlaytime={this.state.installSettings?.total_playtime}
+                                isVisible={this.state.currentInstall !== "" && this.state.openPopup === POPUPS.NONE && this.state.currentPage === PAGES.NONE}
+                                appLang={this.state.globalSettings?.app_lang}
+                            />
+                        }
+                    >
+                        <ManifestsPanel
+                            openPopup={this.state.openPopup}
+                            manifestsOpenVisual={this.state.manifestsOpenVisual}
+                            manifestsInitialLoading={this.state.manifestsInitialLoading}
+                            gamesinfo={this.state.currentGame !== "" ? this.state.gamesinfo : []}
+                            manifestsPanelRef={this.manifestsPanelRef}
+                            currentGame={this.state.currentGame}
+                            setCurrentGame={this.setCurrentGame}
+                            setOpenPopup={this.setOpenPopup}
+                            setDisplayName={this.setDisplayName}
+                            setBackground={this.setBackground}
+                            setCurrentInstall={this.setCurrentInstall}
+                            setGameIcon={this.setGameIcon}
+                            onRequestClose={() => {
+                                if (this.state.manifestsOpenVisual && this.state.openPopup === POPUPS.NONE) {
+                                    this.setState({ manifestsOpenVisual: false });
+                                }
+                            }}
+                            imageVersion={this.state.imageVersion}
+                        />
+                    </TopBar>
                     <div className="h-full w-16 p-2 bg-black/50 flex flex-col items-center justify-start animate-slideInLeft relative z-30" style={{ animationDelay: '100ms' }}>
                         {/* Separate, centered section for the download/manifests toggle */}
                         <div className="flex items-center justify-center h-16 animate-slideInLeft" style={{ animationDelay: '150ms' }}>
@@ -535,13 +547,6 @@ export default class App extends React.Component<any, any> {
                         onOpenTips={() => this.openTips(this.getSelectedBiz())}
                         imageVersion={this.state.imageVersion}
                     />
-                    <PlayStatsOverlay
-                        lastPlayedTime={this.state.installSettings?.last_played_time}
-                        totalPlaytime={this.state.installSettings?.total_playtime}
-                        isVisible={this.state.currentInstall !== "" && this.state.openPopup === POPUPS.NONE && this.state.currentPage === PAGES.NONE}
-                        appLang={this.state.globalSettings?.app_lang}
-                    />
-
                     <ActionBar
                         currentInstall={this.state.currentInstall}
                         preloadAvailable={this.state.preloadAvailable}
